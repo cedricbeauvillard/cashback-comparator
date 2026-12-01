@@ -1,10 +1,17 @@
 import {useState,useEffect} from 'react';
-import {Select,Button} from '@mantine/core';
+import {Select,Button,Textarea,MultiSelect,Checkbox,Paper} from '@mantine/core';
 import SearchSvg from '../svg/SearchSvg';
 type Merchant={id:number;name:string;slug:string|null};
 type Offer={cashbackerId:number;type:string;rate:number;unit:string;isActive:boolean;isRangeRate:boolean;description:string|null};
 type Platform={id:number;name:string;isActive:boolean};
 export function SellerUpdaterV2(){
+  const [description,setDescription]=useState('');
+  const [useV2,setUseV2]=useState(false);
+  const [savedVersion,setSavedVersion]=useState(false);
+  const [canActivate,setCanActivate]=useState(false);
+  const [categories,setCategories]=useState<{id:number;name:string}[]>([]);
+  const [categoryIds,setCategoryIds]=useState<string[]>([]);
+  const [primaryId,setPrimaryId]=useState<string|null>(null);
   const [q,setQ]=useState('');
   const [selectedId,setSelectedId]=useState<string|null>(null);
   const [results,setResults]=useState<Merchant[]>([]);
@@ -33,8 +40,18 @@ export function SellerUpdaterV2(){
     try{
       const r=await fetch('/api/admin/sellersV2?id='+id);
       if(!r.ok)throw Error();
-      const d=await r.json();setSeller(d.seller);setOffers(d.seller.offers);setPlatforms(d.cashbackers);
+      const d=await r.json();setSeller(d.seller);setOffers(d.seller.offers);setPlatforms(d.cashbackers);setDescription(d.seller.description||'');setUseV2(d.seller.useV2);setSavedVersion(d.seller.useV2);setCanActivate(d.canActivate);setCategories(d.categories);setCategoryIds(d.seller.categories.map((c:{categoryId:number})=>String(c.categoryId)));setPrimaryId(d.seller.categories.find((c:{isPrimary:boolean})=>c.isPrimary)?.categoryId?.toString()||null);
     }catch{setMessage('Chargement impossible');}finally{setBusy(false);}
+  }
+  async function saveMetadata(){
+    if(!seller)return;
+    if(useV2!==savedVersion&&!window.confirm('Confirmer le changement de version publique ?'))return;
+    setBusy(true);setMessage('');
+    try{
+      const r=await fetch('/api/admin/sellersV2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'metadata',sellerId:seller.id,description,useV2,categoryIds:categoryIds.map(Number),primaryId:primaryId?Number(primaryId):null})});
+      if(!r.ok)throw Error();
+      setSavedVersion(useV2);setMessage('Paramètres du marchand enregistrés.');
+    }catch{setMessage('Enregistrement impossible. Vérifiez les catégories et votre connexion.');}finally{setBusy(false);}
   }
   function change(i:number,patch:Partial<Offer>){setOffers(old=>old.map((o,j)=>j===i?{...o,...patch}:o));}
   async function save(o:Offer){
@@ -61,6 +78,16 @@ export function SellerUpdaterV2(){
     {seller&&<>
       <h3 className="text-lg font-bold">{seller.name} — #{seller.id}</h3>
       {seller.slug&&<a href={'/seller/meilleur-cashback-'+encodeURIComponent(seller.slug)} target="_blank" rel="noreferrer">Voir la fiche publique</a>}
+      <Paper withBorder p="md" radius="md">
+        <h3>Paramètres du marchand</h3>
+        <p>Version enregistrée : {savedVersion?'V2':'V1'}</p>
+        <Checkbox label="Activer la fiche publique V2" checked={useV2} disabled={busy||(!canActivate&&!useV2)} onChange={e=>setUseV2(e.currentTarget.checked)}/>
+        {!canActivate&&<p>Activation impossible : fiche V1 publique ou marchand actif manquant.</p>}
+        <Textarea label="Présentation du marchand" minRows={4} value={description} onChange={e=>setDescription(e.currentTarget.value)} disabled={busy}/>
+        <MultiSelect label="Catégories" searchable data={categories.map(c=>({value:String(c.id),label:c.name}))} value={categoryIds} disabled={busy} onChange={ids=>{setCategoryIds(ids);if(!primaryId||!ids.includes(primaryId))setPrimaryId(ids[0]||null);}}/>
+        <Select label="Catégorie principale" data={categories.filter(c=>categoryIds.includes(String(c.id))).map(c=>({value:String(c.id),label:c.name}))} value={primaryId} onChange={setPrimaryId} disabled={busy||!categoryIds.length}/>
+        <Button mt="md" disabled={busy||(categoryIds.length>0&&!primaryId)} onClick={saveMetadata}>Enregistrer les paramètres</Button>
+      </Paper>
       {offers.map((o,i)=><div key={o.cashbackerId+'-'+o.type} className="border rounded p-3 space-y-2">
         <strong>{platforms.find(p=>p.id===o.cashbackerId)?.name} — {o.type==='WEB'?'En ligne':o.type==='GIFT_CARD'?'Bon d’achat':'Automatique'}</strong>
         <div className="flex flex-wrap gap-3 items-center">
