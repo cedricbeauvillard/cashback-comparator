@@ -4,6 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import {NextRouter, useRouter} from 'next/router';
 import {VFC} from 'react';
+import {SellerUpdaterV2} from '../../components/business/SellerUpdaterV2';
 import {SellerUpdater} from '../../components/business/SellerUpdater';
 import LogoutSvg from '../../components/svg/LogoutSvg';
 import {logout} from '../../lib/api/consumers/admin';
@@ -58,12 +59,14 @@ const BackOffice: VFC<BackOfficeProps> = (props: BackOfficeProps) => {
 
           <Tabs defaultValue="gallery" className="h-full mt-6">
             <Tabs.List>
-              <Tabs.Tab value="gallery">Recherche & Modificateur Seller</Tabs.Tab>
+              <Tabs.Tab value="gallery">Marchands V1</Tabs.Tab>
+              <Tabs.Tab value="v2">Gestion des marchands V2</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="gallery" pt="xs" className="h-full">
               <SellerUpdater></SellerUpdater>
             </Tabs.Panel>
 
+            <Tabs.Panel value="v2" pt="xs"><SellerUpdaterV2 /></Tabs.Panel>
             <Tabs.Panel value="messages" pt="xs">
               Messages tab content
             </Tabs.Panel>
