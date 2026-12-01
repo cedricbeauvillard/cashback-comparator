@@ -1,3 +1,4 @@
+import {cookieName,getAdmin} from '../../../lib/adminSession';
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import {Seller} from '@prisma/client';
 import type {NextApiRequest, NextApiResponse} from 'next';
@@ -12,6 +13,9 @@ export default async function handler(
   res: NextApiResponse<{sellerAdded: boolean}>
 ) {
   try {
+    if(req.method!=='POST') return res.status(405).end();
+    if(req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin') return res.status(403).end();
+    if(!await getAdmin(req.cookies[cookieName])) return res.status(401).end();
     const body = JSON.parse(req.body);
     const seller: Seller = body.seller;
     const sellerActive: boolean | null = body.active;

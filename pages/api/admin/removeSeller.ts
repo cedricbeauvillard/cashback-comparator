@@ -1,3 +1,4 @@
+import {cookieName,getAdmin} from '../../../lib/adminSession';
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type {NextApiRequest, NextApiResponse} from 'next';
 import {logger} from '../../../lib/logger';
@@ -10,6 +11,9 @@ export default async function handler(
   res: NextApiResponse<{sellerRemoved: boolean}>
 ) {
   try {
+    if(req.method!=='POST') return res.status(405).end();
+    if(req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin') return res.status(403).end();
+    if(!await getAdmin(req.cookies[cookieName])) return res.status(401).end();
     const query = req.query;
 
     const {id} = query;

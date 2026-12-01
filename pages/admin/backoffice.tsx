@@ -7,7 +7,7 @@ import {VFC} from 'react';
 import {SellerUpdater} from '../../components/business/SellerUpdater';
 import LogoutSvg from '../../components/svg/LogoutSvg';
 import {logout} from '../../lib/api/consumers/admin';
-import {prisma} from '../../lib/prisma';
+import {cookieName,getAdmin} from '../../lib/adminSession';
 
 export interface BackOfficeProps {}
 
@@ -81,36 +81,10 @@ const BackOffice: VFC<BackOfficeProps> = (props: BackOfficeProps) => {
 export const getServerSideProps: GetServerSideProps<BackOfficeProps, {token: string}> = async (
   context
 ) => {
-  // Avoid soft 404
-  if (!context.query || Object.keys(context.query).length > 1) {
-    return {notFound: true};
-  }
-
-  try {
-    let userToken: string | undefined = context.query.token?.toString();
-
-    if (!userToken) {
-      return {
-        notFound: true,
-      };
-    }
-
-    const administrator = await prisma.administrator.findFirst({
-      where: {connectionToken: userToken},
-    });
-
-    if (!administrator) {
-      return {
-        notFound: true,
-      };
-    }
-
-    return {props: {}};
-  } catch (e) {
-    return {
-      notFound: true,
-    };
-  }
+  context.res.setHeader('Cache-Control','no-store');
+  const admin=await getAdmin(context.req.cookies[cookieName]);
+  if(!admin) return {redirect:{destination:'/admin/login',permanent:false}};
+  return {props:{}};
 };
 
 export default BackOffice;

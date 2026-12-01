@@ -59,7 +59,7 @@ export const removeSeller = async (id: number): Promise<{removed: boolean; statu
     return {removed: false, status: 400};
   }
 
-  const res = await fetch(`/api/admin/removeSeller?id=${id}`);
+  const res = await fetch(`/api/admin/removeSeller?id=${id}`, {method:'POST'});
 
   return {removed: res.status === 200, status: res.status};
 };
