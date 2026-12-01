@@ -1,9 +1,12 @@
 import {useState,useEffect} from 'react';
+import {Select,Button} from '@mantine/core';
+import SearchSvg from '../svg/SearchSvg';
 type Merchant={id:number;name:string;slug:string|null};
 type Offer={cashbackerId:number;type:string;rate:number;unit:string;isActive:boolean;isRangeRate:boolean;description:string|null};
 type Platform={id:number;name:string;isActive:boolean};
 export function SellerUpdaterV2(){
   const [q,setQ]=useState('');
+  const [selectedId,setSelectedId]=useState<string|null>(null);
   const [results,setResults]=useState<Merchant[]>([]);
   const [seller,setSeller]=useState<Merchant|null>(null);
   const [offers,setOffers]=useState<Offer[]>([]);
@@ -19,7 +22,8 @@ export function SellerUpdaterV2(){
       try{
         const r=await fetch('/api/admin/sellersV2?q='+encodeURIComponent(q),{signal:controller.signal});
         if(!r.ok) throw Error('Recherche impossible');
-        setResults(await r.json());
+        const data=await r.json();
+        if(!controller.signal.aborted)setResults(data);
       }catch(e){if(!controller.signal.aborted)setMessage('Recherche impossible. Vérifiez votre connexion.');}
     },250);
     return ()=>{clearTimeout(timer);controller.abort();};
@@ -45,8 +49,14 @@ export function SellerUpdaterV2(){
   const field='border rounded p-2';
   return <section className="space-y-4">
     <h2 className="text-xl font-bold">Gestion des marchands V2</h2>
-    <input className={field+' w-full'} placeholder="Nom ou numéro du marchand" value={q} onChange={e=>setQ(e.target.value)}/>
-    <div className="flex flex-wrap gap-2">{results.map(m=><button type="button" className={field} disabled={busy} key={m.id} onClick={()=>load(m.id)}>{m.name} — #{m.id}</button>)}</div>
+    <Select size="lg" radius="lg" className="w-full sm:w-1/2 my-4"
+      icon={<SearchSvg width="1.5rem"/>} placeholder="Nom ou numéro du marchand"
+      searchable clearable disabled={busy} value={selectedId} searchValue={q}
+      onSearchChange={value=>{if(value!==q){setQ(value);setResults([]);}}}
+      onChange={value=>{setSelectedId(value);if(value)load(Number(value));}}
+      filter={()=>true} nothingFound={q.trim()?'Aucun résultat ou recherche en cours…':null}
+      data={(seller&&selectedId===String(seller.id)&&!results.some(m=>m.id===seller.id)?[seller,...results]:results).map(m=>({value:String(m.id),label:m.name+' — #'+m.id}))}
+    />
     {message&&<p role="status">{message}</p>}
     {seller&&<>
       <h3 className="text-lg font-bold">{seller.name} — #{seller.id}</h3>
@@ -60,7 +70,7 @@ export function SellerUpdaterV2(){
           <label><input type="checkbox" checked={o.isRangeRate} onChange={e=>change(i,{isRangeRate:e.target.checked})}/> Jusqu’à</label>
         </div>
         <textarea className={field+' w-full'} placeholder="Conditions du cashback" value={o.description||''} onChange={e=>change(i,{description:e.target.value})}/>
-        <button type="button" disabled={busy||!Number.isFinite(o.rate)} className="bg-blue-600 text-white rounded px-4 py-2" onClick={()=>save(o)}>Enregistrer cette offre</button>
+        <Button type="button" disabled={busy||!Number.isFinite(o.rate)} onClick={()=>save(o)}>Enregistrer cette offre</Button>
       </div>)}
       <div className="flex flex-wrap gap-2">
         <select className={field} value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">Choisir un cashbacker</option>{platforms.filter(p=>p.isActive).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
