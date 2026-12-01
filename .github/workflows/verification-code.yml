@@ -3,6 +3,7 @@ name: Vérification du code
 on:
   push:
     branches:
+      - admin-v2-search-dropdown
       - admin-merchant-v2
       - admin-security-v2
       - pilot-king-jouet-v2
