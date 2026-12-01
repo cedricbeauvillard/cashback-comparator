@@ -1,0 +1,72 @@
+import {useState,useEffect} from 'react';
+type Merchant={id:number;name:string;slug:string|null};
+type Offer={cashbackerId:number;type:string;rate:number;unit:string;isActive:boolean;isRangeRate:boolean;description:string|null};
+type Platform={id:number;name:string;isActive:boolean};
+export function SellerUpdaterV2(){
+  const [q,setQ]=useState('');
+  const [results,setResults]=useState<Merchant[]>([]);
+  const [seller,setSeller]=useState<Merchant|null>(null);
+  const [offers,setOffers]=useState<Offer[]>([]);
+  const [platforms,setPlatforms]=useState<Platform[]>([]);
+  const [message,setMessage]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [platform,setPlatform]=useState('');
+  const [type,setType]=useState('WEB');
+  useEffect(()=>{
+    const controller=new AbortController();
+    const timer=setTimeout(async()=>{
+      if(!q.trim()){setResults([]);return;}
+      try{
+        const r=await fetch('/api/admin/sellersV2?q='+encodeURIComponent(q),{signal:controller.signal});
+        if(!r.ok) throw Error('Recherche impossible');
+        setResults(await r.json());
+      }catch(e){if(!controller.signal.aborted)setMessage('Recherche impossible. Vérifiez votre connexion.');}
+    },250);
+    return ()=>{clearTimeout(timer);controller.abort();};
+  },[q]);
+  async function load(id:number){
+    setBusy(true);setMessage('');
+    try{
+      const r=await fetch('/api/admin/sellersV2?id='+id);
+      if(!r.ok)throw Error();
+      const d=await r.json();setSeller(d.seller);setOffers(d.seller.offers);setPlatforms(d.cashbackers);
+    }catch{setMessage('Chargement impossible');}finally{setBusy(false);}
+  }
+  function change(i:number,patch:Partial<Offer>){setOffers(old=>old.map((o,j)=>j===i?{...o,...patch}:o));}
+  async function save(o:Offer){
+    if(!seller)return;
+    setBusy(true);setMessage('');
+    try{
+      const r=await fetch('/api/admin/sellersV2',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,sellerId:seller.id,description:o.description||''})});
+      if(!r.ok)throw Error();
+      setMessage('Offre enregistrée : '+(platforms.find(p=>p.id===o.cashbackerId)?.name||'')+' / '+o.type);
+    }catch{setMessage('Enregistrement impossible : vérifiez les valeurs et votre connexion.');}finally{setBusy(false);}
+  }
+  const field='border rounded p-2';
+  return <section className="space-y-4">
+    <h2 className="text-xl font-bold">Gestion des marchands V2</h2>
+    <input className={field+' w-full'} placeholder="Nom ou numéro du marchand" value={q} onChange={e=>setQ(e.target.value)}/>
+    <div className="flex flex-wrap gap-2">{results.map(m=><button type="button" className={field} disabled={busy} key={m.id} onClick={()=>load(m.id)}>{m.name} — #{m.id}</button>)}</div>
+    {message&&<p role="status">{message}</p>}
+    {seller&&<>
+      <h3 className="text-lg font-bold">{seller.name} — #{seller.id}</h3>
+      {seller.slug&&<a href={'/seller/meilleur-cashback-'+encodeURIComponent(seller.slug)} target="_blank" rel="noreferrer">Voir la fiche publique</a>}
+      {offers.map((o,i)=><div key={o.cashbackerId+'-'+o.type} className="border rounded p-3 space-y-2">
+        <strong>{platforms.find(p=>p.id===o.cashbackerId)?.name} — {o.type==='WEB'?'En ligne':o.type==='GIFT_CARD'?'Bon d’achat':'Automatique'}</strong>
+        <div className="flex flex-wrap gap-3 items-center">
+          <label>Taux <input className={field+' w-28'} type="number" min="0" step="any" value={Number.isFinite(o.rate)?o.rate:''} onChange={e=>change(i,{rate:e.target.value===''?NaN:Number(e.target.value)})}/></label>
+          <select aria-label="Unité" className={field} value={o.unit} onChange={e=>change(i,{unit:e.target.value})}><option value="Percent">%</option><option value="Euro">€</option><option value="None">Aucun</option></select>
+          <label><input type="checkbox" checked={o.isActive} onChange={e=>change(i,{isActive:e.target.checked})}/> Active</label>
+          <label><input type="checkbox" checked={o.isRangeRate} onChange={e=>change(i,{isRangeRate:e.target.checked})}/> Jusqu’à</label>
+        </div>
+        <textarea className={field+' w-full'} placeholder="Conditions du cashback" value={o.description||''} onChange={e=>change(i,{description:e.target.value})}/>
+        <button type="button" disabled={busy||!Number.isFinite(o.rate)} className="bg-blue-600 text-white rounded px-4 py-2" onClick={()=>save(o)}>Enregistrer cette offre</button>
+      </div>)}
+      <div className="flex flex-wrap gap-2">
+        <select className={field} value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">Choisir un cashbacker</option>{platforms.filter(p=>p.isActive).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <select className={field} value={type} onChange={e=>setType(e.target.value)}><option value="WEB">En ligne</option><option value="GIFT_CARD">Bon d’achat</option><option value="AUTOMATIC">Automatique</option></select>
+        <button type="button" className={field} disabled={busy||!platform||offers.some(o=>o.cashbackerId===Number(platform)&&o.type===type)} onClick={()=>setOffers(old=>[...old,{cashbackerId:Number(platform),type,rate:0,unit:'Percent',isActive:true,isRangeRate:false,description:''}])}>Ajouter une offre</button>
+      </div>
+    </>}
+  </section>;
+}
