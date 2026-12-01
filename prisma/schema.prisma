@@ -116,6 +116,7 @@ model Administrator {
  
 // V2 models are isolated from legacy tables; no V1 model is changed.
 model SellerV2 {
+  useV2 Boolean @default(false)
   id Int @id @default(autoincrement())
   name String @db.VarChar(255)
   logoUrl String? @db.Text
