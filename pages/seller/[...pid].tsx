@@ -52,7 +52,7 @@ const useStyles = createStyles((theme) => ({
 export interface SellerPageProps {
   seller: Seller;
   cashbackers: Cashbacker[] | null;
-  joueclubV2?: {name: string; slug: string; merchantDescription?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
+  joueclubV2?: {name: string; slug: string; merchantDescription?: string | null; merchantLogoUrl?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
 }
 
 /*
@@ -383,6 +383,7 @@ export const getServerSideProps: GetServerSideProps<SellerPageProps, {pid: strin
           relatedMerchants,
           name: v2.name,
           merchantDescription: v2.description,
+          merchantLogoUrl: v2.logoUrl,
           slug: seller.slug ?? '',
           platforms: await prisma.cashbackerV2.findMany({where: {isActive: true}, orderBy: {rank: 'asc'}, select: {id: true, name: true, logoUrl: true, rank: true, score: true, signupBonus: true, sponsorshipUrl: true, reviewsUrl: true}}),
           offers: v2.offers.filter(o => o.cashbacker.isActive).map((o) => ({
