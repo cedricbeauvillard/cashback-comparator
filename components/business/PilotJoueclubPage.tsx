@@ -54,6 +54,23 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
     }).filter(Boolean).join(' ; ') + '. Les conditions peuvent varier selon les achats et les clients.';
   };
   const bonusPlatforms = Array.from(new Map(active.filter(o => o.cashbacker.signupBonus > 0).map(o => [o.cashbacker.id, o.cashbacker] as const)).values()).sort((a,b) => b.signupBonus - a.signupBonus || a.rank - b.rank);
+  const platformCount = new Set(active.map(o => o.cashbacker.id)).size;
+  const seoGroups = [
+    {items: web, label: 'en ligne'},
+    {items: gifts, label: 'sur les bons d’achat'},
+    {items: automatic, label: 'en automatique'},
+  ];
+  const firstGroup = seoGroups.find(g => g.items.length > 0);
+  const titleOffer = firstGroup && firstGroup.items[0];
+  const titleRate = titleOffer && firstGroup ? formatRate(titleOffer) + ' ' + firstGroup.label : '';
+  const seoTitle = noOffer ? `Cashback ${name} : offres et alternatives` :
+    `Cashback ${name} : ${titleRate}`;
+  const seoParts = seoGroups.flatMap(g => (['PERCENT', 'EURO'] as const).map(unit => {
+    const offer = g.items.find(o => o.unit === unit);
+    return offer ? formatRate(offer) + ' ' + g.label : '';
+  }).filter(Boolean));
+  const seoDescription = noOffer ? `Aucun cashback ${name} référencé actuellement. Comparez les plateformes et découvrez les alternatives pour économiser sur vos achats.` :
+    `Cashback ${name} : ${seoParts.join(' ; ')}. ${platformCount} plateforme${platformCount > 1 ? 's' : ''}. Vérifiez les conditions avant achat.`;
   const canonical = `https://meilleurscashback.com/seller/meilleur-cashback-${encodeURIComponent(slug)}`;
   const renderTopOfferBadges = (offer: PilotOffer) => (
     <div style={{marginTop: 10}}>
@@ -91,10 +108,11 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
   );
   return <div>
     <Head>
-      <title>Cashback {name} : comparez les offres | MeilleursCashback</title>
-      <meta name="description" content={smyths && noOffer ? 'Aucun cashback Smyths Toys référencé actuellement. Comparez les offres de King Jouet et JouéClub pour économiser sur vos jouets.' : `Comparez le cashback ${name} sur les achats en ligne et les bons d’achat. Découvrez les taux et les conditions des plateformes.`} />
+      <title>{seoTitle}</title>
+      <meta name="description" content={seoDescription} />
       <link rel="canonical" href={canonical} />
-      <meta property="og:title" content={`Cashback ${name} : comparatif des offres`} />
+      <meta property="og:title" content={seoTitle} />
+      <meta property="og:description" content={seoDescription} />
       <meta property="og:url" content={canonical} />
     </Head>
     <main>
