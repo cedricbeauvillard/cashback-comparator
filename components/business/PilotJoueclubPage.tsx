@@ -55,22 +55,12 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
   };
   const bonusPlatforms = Array.from(new Map(active.filter(o => o.cashbacker.signupBonus > 0).map(o => [o.cashbacker.id, o.cashbacker] as const)).values()).sort((a,b) => b.signupBonus - a.signupBonus || a.rank - b.rank);
   const platformCount = new Set(active.map(o => o.cashbacker.id)).size;
-  const seoGroups = [
-    {items: web, label: 'en ligne'},
-    {items: gifts, label: 'sur les bons d’achat'},
-    {items: automatic, label: 'en automatique'},
-  ];
-  const firstGroup = seoGroups.find(g => g.items.length > 0);
-  const titleOffer = firstGroup && firstGroup.items[0];
-  const titleRate = titleOffer && firstGroup ? formatRate(titleOffer) + ' ' + firstGroup.label : '';
-  const seoTitle = noOffer ? `Cashback ${name} : offres et alternatives` :
-    `Cashback ${name} : ${titleRate}`;
-  const seoParts = seoGroups.flatMap(g => (['PERCENT', 'EURO'] as const).map(unit => {
-    const offer = g.items.find(o => o.unit === unit);
-    return offer ? formatRate(offer) + ' ' + g.label : '';
-  }).filter(Boolean));
-  const seoDescription = noOffer ? `Aucun cashback ${name} référencé actuellement. Comparez les plateformes et découvrez les alternatives pour économiser sur vos achats.` :
-    `Cashback ${name} : ${seoParts.join(' ; ')}. ${platformCount} plateforme${platformCount > 1 ? 's' : ''}. Vérifiez les conditions avant achat.`;
+  const titleOffer = web[0] || gifts[0] || automatic[0];
+  const seoTitle = titleOffer ? `${name} : ${formatRate(titleOffer)} de cashback` : `${name} : cashback et alternatives`;
+  const channels = [web.length > 0 ? 'sur vos achats en ligne' : '', gifts.length > 0 ? 'via des bons d’achat' : '', automatic.length > 0 ? 'via le cashback automatique' : ''].filter(Boolean);
+  const channelText = channels.length > 1 ? channels.slice(0,-1).join(', ') + ' ou ' + channels[channels.length-1] : channels[0];
+  const seoDescription = noOffer ? `Aucun cashback ${name} référencé actuellement. Découvrez les alternatives pour économiser sur vos achats.` :
+    `${platformCount} plateforme${platformCount > 1 ? 's proposent' : ' propose'} du cashback chez ${name} ${channelText}. Comparez les offres et économisez.`;
   const canonical = `https://meilleurscashback.com/seller/meilleur-cashback-${encodeURIComponent(slug)}`;
   const renderTopOfferBadges = (offer: PilotOffer) => (
     <div style={{marginTop: 10}}>
