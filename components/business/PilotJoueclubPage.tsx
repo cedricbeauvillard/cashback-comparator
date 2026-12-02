@@ -51,7 +51,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
         <a href={offer.cashbacker.sponsorshipUrl} target="_blank" rel="noopener noreferrer sponsored" style={{color: '#1d4ed8', fontWeight: 700}}>Profiter de l’offre</a>
       </div>
       <div style={{display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 9}}>
-        <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#dbeafe', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {offer.cashbacker.rank} au classement</span>
+        <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#dbeafe', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {offer.cashbacker.rank} au classement</a>
         <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#fffbeb', color: '#92400e', fontSize: 13, fontWeight: 800}}>★ {offer.cashbacker.score}/5</span>
       </div>
     </div>
@@ -63,7 +63,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
           <strong style={{fontSize: 18}}>{o.cashbacker.name}</strong>
           {o.cashbacker.signupBonus > 0 && <div style={{display: 'inline-block', marginTop: 7, padding: '6px 10px', borderRadius: 8, background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412', fontSize: 13, fontWeight: 800}}>+ {o.cashbacker.signupBonus} € de bienvenue*</div>}
           <div style={{display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 9}}>
-            <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#eff6ff', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {o.cashbacker.rank} au classement</span>
+            <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#eff6ff', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {o.cashbacker.rank} au classement</a>
             <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#fffbeb', color: '#92400e', fontSize: 13, fontWeight: 800}}>★ {o.cashbacker.score}/5</span>
           </div>
         </div>
@@ -124,6 +124,15 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
             </div>}
           </div>
           }
+          {gifts.length > 0 && <aside style={{background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:12,padding:16,marginTop:16}}>
+            <strong>Comment économiser avec les bons d’achat {name} ?</strong>
+            <p>Achetez un bon d’achat via une plateforme de cashback, puis utilisez-le pour régler vos achats selon ses conditions. Vérifiez sa validité en ligne ou en magasin et les possibilités de cumul.</p>
+            <a href="https://sitescashback.com/acheter-des-bons-dachat-en-reduction-le-bon-plan-ebuyclub/" target="_blank" rel="noopener noreferrer" style={{color:'#1d4ed8',fontWeight:700}}>Comprendre le cashback sur les bons d’achat →</a>
+          </aside>}
+          {automatic.length > 0 && <aside style={{background:'#f5f3ff',border:'1px solid #ddd6fe',borderRadius:12,padding:16,marginTop:16}}>
+            <strong>Comment fonctionne le cashback automatique chez {name} ?</strong>
+            <p>Selon la plateforme, associez votre carte bancaire ou activez l’offre avant de payer. Le remboursement peut ensuite être détecté automatiquement pour les transactions éligibles. Vérifiez les conditions et les magasins participants.</p>
+          </aside>}
           {groups.map((group) => {
             const items = byType(group.type);
             if (!items.length) return null;
