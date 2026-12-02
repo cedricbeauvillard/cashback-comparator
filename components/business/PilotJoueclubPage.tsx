@@ -44,6 +44,16 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
   const web = byType('WEB');
   const gifts = byType('GIFT_CARD');
   const automatic = byType('AUTOMATIC');
+  const describeBest = (items: PilotOffer[]) => {
+    if (!items.length) return 'Aucune offre positive de ce type n’est actuellement référencée dans notre comparateur.';
+    return (['PERCENT', 'EURO'] as const).map(unit => {
+      const matching = items.filter(o => o.unit === unit);
+      if (!matching.length) return '';
+      const best = matching[0].rate;
+      return matching.filter(o => o.rate === best).map(o => formatRate(o) + ' chez ' + o.cashbacker.name).join(' ; ');
+    }).filter(Boolean).join(' ; ') + '. Les conditions peuvent varier selon les achats et les clients.';
+  };
+  const bonusPlatforms = Array.from(new Map(active.filter(o => o.cashbacker.signupBonus > 0).map(o => [o.cashbacker.id, o.cashbacker] as const)).values()).sort((a,b) => b.signupBonus - a.signupBonus || a.rank - b.rank);
   const canonical = `https://meilleurscashback.com/seller/meilleur-cashback-${encodeURIComponent(slug)}`;
   const renderTopOfferBadges = (offer: PilotOffer) => (
     <div style={{marginTop: 10}}>
@@ -149,9 +159,14 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
             <h2>Présentation de {name}</h2>
             {merchantDescription?.trim() ? <p style={{whiteSpace:'pre-line'}}>{merchantDescription}</p> : slug.toLowerCase() === 'king-jouet' ? <p>King Jouet est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de société, jeux de construction, figurines, poupées et jeux éducatifs. Retrouvez les offres référencées pour vos achats et comparez également le <a href="/seller/meilleur-cashback-jou%C3%A9club">cashback JouéClub</a> avant de commander.</p> : smyths ? <p>Smyths Toys est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de construction, figurines, jeux de société, jeux vidéo et articles de puériculture. Pour économiser sur vos achats, comparez également les offres des autres enseignes de jouets.</p> : slug.normalize('NFC').toLowerCase() === 'jouéclub' ? <p>JouéClub est une enseigne française spécialisée dans les jeux et jouets : jeux de société, jeux de construction, poupées, figurines et jeux éducatifs. Les achats peuvent être effectués en ligne ou en magasin selon les modalités proposées.</p> : <p>Retrouvez et comparez les offres de cashback disponibles chez {name}, selon les plateformes et les conditions indiquées pour chaque offre.</p>}
             <h2>Questions fréquentes sur le cashback {name}</h2>
+            <details><summary>Quel est le meilleur cashback {name} en ligne ?</summary><p>{describeBest(web)}</p></details>
+            <details><summary>Existe-t-il des bons d’achat {name} avec du cashback ?</summary><p>{describeBest(gifts)} {gifts.length > 0 && 'Vérifiez les conditions d’utilisation du bon avant achat.'}</p></details>
+            <details><summary>Existe-t-il du cashback automatique chez {name} ?</summary><p>{describeBest(automatic)}</p></details>
+            {web.length > 0 && gifts.length > 0 && <details><summary>Peut-on cumuler cashback web et bon d’achat {name} ?</summary><p>Le cumul dépend des conditions de chaque offre et ne doit pas être considéré comme acquis.</p></details>}
+            {!noOffer && <details><summary>Le taux est-il identique pour tous les clients ?</summary><p>Non. Certaines offres distinguent les nouveaux clients des clients existants. Consultez les conditions de chaque plateforme.</p></details>}
+            {bonusPlatforms.length > 0 && <details><summary>Quels bonus de bienvenue sont disponibles pour les plateformes proposant du cashback {name} ?</summary><p>{bonusPlatforms.map(p => p.name + ' : ' + p.signupBonus.toLocaleString('fr-FR') + ' €').join(' ; ')}. Ces bonus concernent les inscriptions éligibles et ne sont pas un remboursement supplémentaire garanti sur votre achat.</p></details>}
+            {relatedMerchants.length > 0 && <details><summary>Quelles autres enseignes proposent du cashback dans cette catégorie ?</summary><p>{relatedMerchants.map((m,i) => <span key={m.slug}>{i > 0 && ' · '}<a href={`/seller/meilleur-cashback-${encodeURIComponent(m.slug)}`}>{m.name}</a></span>)}</p></details>}
             {smyths && noOffer && <details><summary>Existe-t-il du cashback chez Smyths Toys ?</summary><p>Aucune offre positive n’est actuellement référencée dans notre comparateur. Consultez les fiches King Jouet et JouéClub pour trouver des alternatives.</p></details>}
-            {!noOffer && <><details><summary>Peut-on cumuler cashback web et bon d’achat ?</summary><p>Le cumul dépend des conditions de chaque offre et ne doit pas être considéré comme acquis.</p></details>
-            <details><summary>Le taux est-il identique pour tous les clients ?</summary><p>Non. Certaines offres distinguent les nouveaux clients des clients existants. Consultez les conditions de chaque plateforme.</p></details></>}
             <p style={{fontSize: 13, color: '#64748b'}}>* Bonus de bienvenue réservés aux personnes éligibles. Vérifiez les taux, exclusions et conditions avant votre achat. Les offres en euros et en pourcentage ne sont pas directement comparables.</p>
           </section>
           {relatedMerchants.length > 0 && <section style={{marginTop:30}}>
