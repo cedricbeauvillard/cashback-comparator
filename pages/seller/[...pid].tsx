@@ -385,7 +385,7 @@ export const getServerSideProps: GetServerSideProps<SellerPageProps, {pid: strin
           merchantDescription: v2.description,
           slug: seller.slug ?? '',
           platforms: await prisma.cashbackerV2.findMany({where: {isActive: true}, orderBy: {rank: 'asc'}, select: {id: true, name: true, logoUrl: true, rank: true, score: true, signupBonus: true, sponsorshipUrl: true, reviewsUrl: true}}),
-          offers: v2.offers.map((o) => ({
+          offers: v2.offers.filter(o => o.cashbacker.isActive).map((o) => ({
             id: o.id,
             type: o.type,
             rate: o.rate,
