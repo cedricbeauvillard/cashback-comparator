@@ -3,6 +3,7 @@ name: Vérification du code
 on:
   push:
     branches:
+      - v2-dynamic-seo
       - v2-dynamic-faq
       - v2-offer-check-date
       - v2-related-merchants
