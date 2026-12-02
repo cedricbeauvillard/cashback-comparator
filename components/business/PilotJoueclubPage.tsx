@@ -12,6 +12,7 @@ export type PilotOffer = {
   unit: 'EURO' | 'PERCENT' | 'NONE';
   isRangeRate: boolean;
   description: string | null;
+  lastCheckedAt?: string | null;
   cashbacker: {
     id: number; name: string; logoUrl: string; rank: number;
     score: number; signupBonus: number; sponsorshipUrl: string; reviewsUrl: string;
@@ -75,6 +76,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
         </div>
       </div>
       {o.description && <p style={{fontSize: 13, color: '#475569', marginBottom: 0, whiteSpace: 'pre-line'}}>Conditions indiquées : {o.description}</p>}
+      {o.lastCheckedAt && <p style={{fontSize:12,color:'#64748b',marginTop:8,marginBottom:0}}>Taux vérifié le {new Date(o.lastCheckedAt).toLocaleDateString('fr-FR', {timeZone:'Europe/Paris',day:'numeric',month:'long',year:'numeric'})}</p>}
     </div>
   );
   return <div>

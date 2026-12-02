@@ -392,6 +392,7 @@ export const getServerSideProps: GetServerSideProps<SellerPageProps, {pid: strin
             unit: o.unit === RateUnit.Percent ? 'PERCENT' : o.unit === RateUnit.Euro ? 'EURO' : 'NONE',
             isRangeRate: o.isRangeRate,
             description: o.description,
+            lastCheckedAt: o.lastCheckedAt?.toISOString() ?? null,
             cashbacker: {
               id: o.cashbacker.id, name: o.cashbacker.name, logoUrl: o.cashbacker.logoUrl,
               rank: o.cashbacker.rank, score: o.cashbacker.score,

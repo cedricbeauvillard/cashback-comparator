@@ -3,6 +3,7 @@ name: Vérification du code
 on:
   push:
     branches:
+      - v2-offer-check-date
       - v2-related-merchants
       - v2-education-ranking
       - admin-v2-metadata
