@@ -52,7 +52,7 @@ const useStyles = createStyles((theme) => ({
 export interface SellerPageProps {
   seller: Seller;
   cashbackers: Cashbacker[] | null;
-  joueclubV2?: {name: string; slug: string; merchantDescription?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]};
+  joueclubV2?: {name: string; slug: string; merchantDescription?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
 }
 
 /*
@@ -344,10 +344,43 @@ export const getServerSideProps: GetServerSideProps<SellerPageProps, {pid: strin
     {
       const v2 = await prisma.sellerV2.findUnique({
         where: {id: seller.id},
-        include: {offers: {where: {isActive: true}, include: {cashbacker: true}}},
+        include: {categories: true, offers: {where: {isActive: true}, include: {cashbacker: true}}},
       });
       if (v2?.useV2 && v2.isActive) {
+        let relatedMerchants: {name: string; slug: string}[] = [];
+        try {
+          const categoryIds = v2.categories.map(c => c.categoryId);
+          if (categoryIds.length) {
+            const candidates = await prisma.sellerV2.findMany({
+              where: {id: {not: v2.id}, isActive: true, redirectSellerId: null,
+                categories: {some: {categoryId: {in: categoryIds}}},
+                offers: {some: {isActive: true, rate: {gt: 0}, unit: {not: RateUnit.None}, cashbacker: {isActive: true}}}},
+              select: {id: true, name: true, topSeller: true, top40: true,
+                categories: {select: {categoryId: true, isPrimary: true}},
+                offers: {where: {isActive: true, rate: {gt: 0}, unit: {not: RateUnit.None}, cashbacker: {isActive: true}}, select: {cashbackerId: true}}},
+            });
+            const legacy = await prisma.seller.findMany({where: {id: {in: candidates.map(c => c.id)}}, select: {id: true, slug: true}});
+            const slugs = new Map(legacy.map(c => [c.id, c.slug]));
+            const ranked = candidates.filter(c => !!slugs.get(c.id)).map(c => {
+              const shared = c.categories.filter(cat => categoryIds.includes(cat.categoryId));
+              const primary = shared.some(cat => cat.isPrimary && v2.categories.some(own => own.isPrimary && own.categoryId === cat.categoryId));
+              const score = (primary ? 40 : 0) + (shared.some(cat => !cat.isPrimary || !v2.categories.some(own => own.isPrimary && own.categoryId === cat.categoryId)) ? 15 : 0)
+                + 20 + (c.top40 ? 15 : c.topSeller ? 8 : 0) + Math.min(10, new Set(c.offers.map(o => o.cashbackerId)).size * 2);
+              return {id: c.id, name: c.name, slug: slugs.get(c.id)!, score, primary};
+            }).sort((a,b) => b.score - a.score || a.id - b.id);
+            const stable = (id: number) => {
+              let h = Math.imul(v2.id, 16777619) ^ id;
+              h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+              return (h ^ (h >>> 16)) >>> 0;
+            };
+            const discovery = ranked.slice(4).sort((a,b) => Number(b.primary) - Number(a.primary) || stable(a.id) - stable(b.id) || a.id - b.id).slice(0,2);
+            relatedMerchants = [...ranked.slice(0,4), ...discovery].map(({name,slug}) => ({name,slug}));
+          }
+        } catch (error) {
+          console.error('Related merchants unavailable', error);
+        }
         joueclubV2 = {
+          relatedMerchants,
           name: v2.name,
           merchantDescription: v2.description,
           slug: seller.slug ?? '',
