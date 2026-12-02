@@ -18,7 +18,7 @@ export type PilotOffer = {
   };
 };
 
-type Props = {name: string; slug: string; merchantDescription?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]};
+type Props = {name: string; slug: string; merchantDescription?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
 const useStyles = createStyles((theme) => ({
   content: {maxWidth: 1180, width: '100%', margin: '1rem', padding: '1.5rem', borderRadius: 16,
     [theme.fn.smallerThan('sm')]: {padding: '1rem', margin: '0.5rem'}},
@@ -28,7 +28,7 @@ const useStyles = createStyles((theme) => ({
 const formatRate = (offer: PilotOffer) =>
   `${offer.isRangeRate ? 'Jusqu’à ' : ''}${offer.rate.toLocaleString('fr-FR')} ${offer.unit === 'PERCENT' ? '%' : '€'}`;
 
-const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers, platforms = []}) => {
+const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers, platforms = [], relatedMerchants = []}) => {
   const {classes} = useStyles();
   const active = offers.filter((o) => o.rate > 0 && o.unit !== 'NONE');
   const smyths = slug.toLowerCase() === 'smyths-toys';
@@ -152,6 +152,12 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
             <details><summary>Le taux est-il identique pour tous les clients ?</summary><p>Non. Certaines offres distinguent les nouveaux clients des clients existants. Consultez les conditions de chaque plateforme.</p></details></>}
             <p style={{fontSize: 13, color: '#64748b'}}>* Bonus de bienvenue réservés aux personnes éligibles. Vérifiez les taux, exclusions et conditions avant votre achat. Les offres en euros et en pourcentage ne sont pas directement comparables.</p>
           </section>
+          {relatedMerchants.length > 0 && <section style={{marginTop:30}}>
+            <h2>Découvrez aussi le cashback chez ces enseignes</h2>
+            <div className={classes.columns}>
+              {relatedMerchants.map(merchant => <a key={merchant.slug} href={`/seller/meilleur-cashback-${encodeURIComponent(merchant.slug)}`} style={{border:'1px solid #e2e8f0',borderRadius:10,padding:14,color:'#1d4ed8',fontWeight:700}}>Cashback {merchant.name} →</a>)}
+            </div>
+          </section>}
         </Card>
       </div>
     </main>
