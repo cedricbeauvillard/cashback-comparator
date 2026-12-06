@@ -127,7 +127,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
               <div style={{fontSize: 30, fontWeight: 800, marginTop: 10}}>{web[0] ? formatRate(web[0]) : 'Aucune offre'}</div>
               {web.length ? web.filter((o) => o.rate === web[0].rate && o.unit === web[0].unit).map((o) => (
                 <div key={o.id} style={{marginTop: 12}}>
-                  <div style={{display:"flex",alignItems:"center",gap:8}}><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name}/><strong>Sur {o.cashbacker.name}</strong></div>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><strong>Sur {o.cashbacker.name}</strong><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name} size={64}/></div>
                   {renderTopOfferBadges(o)}
                 </div>
               )) : <div>Aucun taux positif renseigné</div>}
@@ -136,7 +136,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
               <strong>Meilleur cashback sur bon d’achat</strong>
               <div style={{fontSize: 30, fontWeight: 800, marginTop: 10}}>{gifts[0] ? formatRate(gifts[0]) : 'Aucune offre'}</div>
               {gifts[0] ? <div style={{marginTop: 12}}>
-                <div style={{display:"flex",alignItems:"center",gap:8}}><Logo url={gifts[0].cashbacker.logoUrl} name={gifts[0].cashbacker.name}/><strong>Sur {gifts[0].cashbacker.name}</strong></div>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><strong>Sur {gifts[0].cashbacker.name}</strong><Logo url={gifts[0].cashbacker.logoUrl} name={gifts[0].cashbacker.name} size={64}/></div>
                 {renderTopOfferBadges(gifts[0])}
               </div> : <div>Aucun taux positif renseigné</div>}
             </div>
@@ -145,7 +145,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
               <div style={{fontSize: 30, fontWeight: 800, marginTop: 10}}>{formatRate(automatic[0])}</div>
               {automatic.filter((o) => o.rate === automatic[0].rate && o.unit === automatic[0].unit).map((o) => (
                 <div key={o.id} style={{marginTop: 12}}>
-                  <div style={{display:"flex",alignItems:"center",gap:8}}><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name}/><strong>Sur {o.cashbacker.name}</strong></div>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><strong>Sur {o.cashbacker.name}</strong><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name} size={64}/></div>
                   {renderTopOfferBadges(o)}
                 </div>
               ))}
