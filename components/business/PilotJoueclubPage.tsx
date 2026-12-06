@@ -1,6 +1,6 @@
 import {Card, createStyles} from '@mantine/core';
 import Head from 'next/head';
-import {VFC} from 'react';
+import {VFC, useState} from 'react';
 import {SearchHeader} from '../generic/SearchHeader';
 import {FooterLinks} from '../generic/FooterLinks';
 import {footerData} from '../_static';
@@ -19,7 +19,7 @@ export type PilotOffer = {
   };
 };
 
-type Props = {name: string; slug: string; merchantDescription?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
+type Props = {name: string; slug: string; merchantDescription?: string | null; merchantLogoUrl?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
 const useStyles = createStyles((theme) => ({
   content: {maxWidth: 1180, width: '100%', margin: '1rem', padding: '1.5rem', borderRadius: 16,
     [theme.fn.smallerThan('sm')]: {padding: '1rem', margin: '0.5rem'}},
@@ -29,7 +29,15 @@ const useStyles = createStyles((theme) => ({
 const formatRate = (offer: PilotOffer) =>
   `${offer.isRangeRate ? 'Jusqu’à ' : ''}${offer.rate.toLocaleString('fr-FR')} ${offer.unit === 'PERCENT' ? '%' : '€'}`;
 
-const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers, platforms = [], relatedMerchants = []}) => {
+const Logo: VFC<{url?: string | null; name: string; size?: number}> = ({url, name, size = 42}) => {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const valid = url && (/^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url)) && failedUrl !== url;
+  return <span style={{display:'inline-flex', flexShrink:0, width:size, height:size, alignItems:'center', justifyContent:'center', background:'#fff', border:'1px solid #e2e8f0', borderRadius:8, overflow:'hidden'}}>
+    {valid ? <img src={url!} alt="" width={size-8} height={size-8} style={{objectFit:'contain'}} onError={() => setFailedUrl(url!)} /> : <span aria-hidden="true" style={{fontWeight:700,color:'#475569'}}>{name.slice(0,2).toUpperCase()}</span>}
+  </span>;
+};
+
+const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchantLogoUrl, offers, platforms = [], relatedMerchants = []}) => {
   const {classes} = useStyles();
   const active = offers.filter((o) => o.rate > 0 && o.unit !== 'NONE');
   const smyths = slug.toLowerCase() === 'smyths-toys';
@@ -78,7 +86,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
     <div key={o.id} style={{border: '1px solid #e2e8f0', borderRadius: 14, padding: 18, marginTop: 12, background: '#fff'}}>
       <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16}}>
         <div>
-          <strong style={{fontSize: 18}}>{o.cashbacker.name}</strong>
+          <div style={{display:"flex",alignItems:"center",gap:10}}><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name}/><strong style={{fontSize: 18}}>{o.cashbacker.name}</strong></div>
           {o.cashbacker.signupBonus > 0 && <div style={{display: 'inline-block', marginTop: 7, padding: '6px 10px', borderRadius: 8, background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412', fontSize: 13, fontWeight: 800}}>+ {o.cashbacker.signupBonus} € de bienvenue*</div>}
           <div style={{display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 9}}>
             <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#eff6ff', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {o.cashbacker.rank} au classement</a>
@@ -110,7 +118,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
       <div style={{display: 'flex', justifyContent: 'center'}}>
         <Card withBorder className={classes.content}>
           <p style={{color: '#64748b', fontSize: 13}}>Comparateur de cashback / {name}</p>
-          <h1 style={{fontSize: 'clamp(1.7rem, 3vw, 2.5rem)', marginTop: 8}}>Cashback {name} : comparez les offres</h1>
+          <div style={{display:"flex",alignItems:"center",gap:14}}><Logo url={merchantLogoUrl} name={name} size={72}/><h1 style={{fontSize: 'clamp(1.7rem, 3vw, 2.5rem)', marginTop: 8}}>Cashback {name} : comparez les offres</h1></div>
           <p>{noOffer ? `Aucune offre de cashback positive n’est actuellement référencée chez ${name} parmi les plateformes comparées.` : `Comparez les offres de cashback chez ${name}. Les taux sont indicatifs et soumis aux conditions des plateformes.`}</p>
           {smyths && noOffer && <section style={{background: '#f0fdf4', borderRadius: 14, padding: 20, marginTop: 20}}><h2>Où acheter vos jouets avec du cashback ?</h2><p>Comparez les offres disponibles chez ces enseignes alternatives avant votre achat.</p><div className={classes.columns}><a href="/seller/meilleur-cashback-king-jouet" style={{fontWeight: 700, color: '#1d4ed8'}}>Comparer le cashback King Jouet →</a><a href="/seller/meilleur-cashback-jou%C3%A9club" style={{fontWeight: 700, color: '#1d4ed8'}}>Comparer le cashback JouéClub →</a></div></section>}
           {!noOffer && <div className={classes.columns} style={{margin: '22px 0', ...(automatic.length ? {gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))'} : {})}}>
@@ -119,7 +127,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
               <div style={{fontSize: 30, fontWeight: 800, marginTop: 10}}>{web[0] ? formatRate(web[0]) : 'Aucune offre'}</div>
               {web.length ? web.filter((o) => o.rate === web[0].rate && o.unit === web[0].unit).map((o) => (
                 <div key={o.id} style={{marginTop: 12}}>
-                  <strong>Sur {o.cashbacker.name}</strong>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",maxWidth:360,gap:12}}><strong>Sur {o.cashbacker.name}</strong><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name} size={64}/></div>
                   {renderTopOfferBadges(o)}
                 </div>
               )) : <div>Aucun taux positif renseigné</div>}
@@ -128,7 +136,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
               <strong>Meilleur cashback sur bon d’achat</strong>
               <div style={{fontSize: 30, fontWeight: 800, marginTop: 10}}>{gifts[0] ? formatRate(gifts[0]) : 'Aucune offre'}</div>
               {gifts[0] ? <div style={{marginTop: 12}}>
-                <strong>Sur {gifts[0].cashbacker.name}</strong>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",maxWidth:360,gap:12}}><strong>Sur {gifts[0].cashbacker.name}</strong><Logo url={gifts[0].cashbacker.logoUrl} name={gifts[0].cashbacker.name} size={64}/></div>
                 {renderTopOfferBadges(gifts[0])}
               </div> : <div>Aucun taux positif renseigné</div>}
             </div>
@@ -137,7 +145,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, offers,
               <div style={{fontSize: 30, fontWeight: 800, marginTop: 10}}>{formatRate(automatic[0])}</div>
               {automatic.filter((o) => o.rate === automatic[0].rate && o.unit === automatic[0].unit).map((o) => (
                 <div key={o.id} style={{marginTop: 12}}>
-                  <strong>Sur {o.cashbacker.name}</strong>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",maxWidth:360,gap:12}}><strong>Sur {o.cashbacker.name}</strong><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name} size={64}/></div>
                   {renderTopOfferBadges(o)}
                 </div>
               ))}
