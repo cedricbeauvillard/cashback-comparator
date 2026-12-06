@@ -29,11 +29,11 @@ const useStyles = createStyles((theme) => ({
 const formatRate = (offer: PilotOffer) =>
   `${offer.isRangeRate ? 'Jusqu’à ' : ''}${offer.rate.toLocaleString('fr-FR')} ${offer.unit === 'PERCENT' ? '%' : '€'}`;
 
-const Logo: VFC<{url?: string | null; name: string; size?: number}> = ({url, name, size = 42}) => {
+const Logo: VFC<{url?: string | null; name: string; size?: number; wide?: boolean}> = ({url, name, size = 42, wide = false}) => {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const valid = url && (/^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url)) && failedUrl !== url;
-  return <span style={{display:'inline-flex', flexShrink:0, width:size, height:size, alignItems:'center', justifyContent:'center', background:'#fff', border:'1px solid #e2e8f0', borderRadius:8, overflow:'hidden'}}>
-    {valid ? <img src={url!} alt="" width={size-8} height={size-8} style={{objectFit:'contain'}} onError={() => setFailedUrl(url!)} /> : <span aria-hidden="true" style={{fontWeight:700,color:'#475569'}}>{name.slice(0,2).toUpperCase()}</span>}
+  return <span style={{display:'inline-flex', flexShrink:0, width:wide ? 92 : size, height:wide ? 54 : size, alignItems:'center', justifyContent:'center', background:'#fff', border:wide ? 'none' : '1px solid #e2e8f0', borderRadius:wide ? 0 : 8, overflow:'hidden'}}>
+    {valid ? <img src={url!} alt="" width={wide ? 92 : size-8} height={wide ? 54 : size-8} style={{objectFit:'contain'}} onError={() => setFailedUrl(url!)} /> : <span aria-hidden="true" style={{fontWeight:700,color:'#475569'}}>{name.slice(0,2).toUpperCase()}</span>}
   </span>;
 };
 
@@ -85,13 +85,15 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
   const renderOffer = (o: PilotOffer) => (
     <div key={o.id} style={{border: '1px solid #e2e8f0', borderRadius: 14, padding: 18, marginTop: 12, background: '#fff'}}>
       <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16}}>
-        <div>
-          <div style={{display:"flex",alignItems:"center",gap:10}}><Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name}/><strong style={{fontSize: 18}}>{o.cashbacker.name}</strong></div>
+        <div style={{display:"flex",alignItems:"center",gap:16,maxWidth:"100%"}}>
+          <Logo url={o.cashbacker.logoUrl} name={o.cashbacker.name} wide/>
+          <div style={{minWidth:0}}><strong style={{fontSize: 18}}>{o.cashbacker.name}</strong>
           {o.cashbacker.signupBonus > 0 && <div style={{display: 'inline-block', marginTop: 7, padding: '6px 10px', borderRadius: 8, background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412', fontSize: 13, fontWeight: 800}}>+ {o.cashbacker.signupBonus} € de bienvenue*</div>}
           <div style={{display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 9}}>
             <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#eff6ff', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {o.cashbacker.rank} au classement</a>
             <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#fffbeb', color: '#92400e', fontSize: 13, fontWeight: 800}}>★ {o.cashbacker.score}/5</span>
           </div>
+        </div>
         </div>
         <strong style={{fontSize: 27, color: '#0f766e'}}>{formatRate(o)}</strong>
         <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
