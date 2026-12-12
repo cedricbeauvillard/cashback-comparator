@@ -1,26 +1,24 @@
 import {getServerSideSitemap} from 'next-sitemap';
 import {GetServerSideProps} from 'next';
-import {Seller} from '@prisma/client';
+import {prisma} from '../../lib/prisma';
 
 export const getServerSideProps: GetServerSideProps = async (ctx) => {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_DOMAIN_URL}api/seller/findEverySeller?limit=8000`
-  );
-  const data = await res.json();
+  const sellers = await prisma.sellerV2.findMany({
+    where: {isActive: true, redirectSellerId: null, slug: {not: null}},
+    select: {slug: true},
+    orderBy: {id: 'asc'},
+  });
 
-  if (res.status !== 200) {
-    throw new Error(data.message);
-  }
+  const slugs = Array.from(new Set(sellers.map(({slug}) => slug?.trim() || '').filter(Boolean)));
+  const base = process.env.NEXT_PUBLIC_DOMAIN_URL;
+  if (!base) throw new Error('Missing NEXT_PUBLIC_DOMAIN_URL');
+  if (slugs.length > 50000) throw new Error('Seller sitemap requires partitioning');
 
-  const newsSitemaps = data.map((item: Seller) => ({
-    loc: `${process.env.NEXT_PUBLIC_DOMAIN_URL}seller/meilleur-cashback-${item.slug}`,
-    lastmod: new Date().toISOString(),
+  const fields = slugs.map((slug) => ({
+    loc: new URL('/seller/meilleur-cashback-' + encodeURIComponent(slug), base).href,
   }));
-
-  const fields = [...newsSitemaps];
 
   return getServerSideSitemap(ctx, fields);
 };
 
-// Default export to prevent next.js errors
 export default function Sitemap() {}
