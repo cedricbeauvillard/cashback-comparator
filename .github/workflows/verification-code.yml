@@ -3,6 +3,7 @@ name: Vérification du code
 on:
   push:
     branches:
+      - v2-airbnb-logo-layout
       - v2-merchant-logos
       - v2-dynamic-seo
       - v2-dynamic-faq
