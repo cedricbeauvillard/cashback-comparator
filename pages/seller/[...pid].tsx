@@ -344,7 +344,7 @@ export const getServerSideProps: GetServerSideProps<SellerPageProps, {pid: strin
     {
       const v2 = await prisma.sellerV2.findUnique({
         where: {id: seller.id},
-        include: {categories: true, offers: {where: {isActive: true}, include: {cashbacker: true}}},
+        include: {categories: {where: {category: {isActive: true}}}, offers: {where: {isActive: true}, include: {cashbacker: true}}},
       });
       if (v2?.useV2 && v2.isActive) {
         let relatedMerchants: {name: string; slug: string}[] = [];
