@@ -9,7 +9,7 @@ export function SellerUpdaterV2(){
   const [useV2,setUseV2]=useState(false);
   const [savedVersion,setSavedVersion]=useState(false);
   const [canActivate,setCanActivate]=useState(false);
-  const [categories,setCategories]=useState<{id:number;name:string}[]>([]);
+  const [categories,setCategories]=useState<{id:number;name:string;isActive:boolean;code:string|null;parent:{name:string}|null}[]>([]);
   const [categoryIds,setCategoryIds]=useState<string[]>([]);
   const [primaryId,setPrimaryId]=useState<string|null>(null);
   const [q,setQ]=useState('');
@@ -84,9 +84,9 @@ export function SellerUpdaterV2(){
         <Checkbox label="Activer la fiche publique V2" checked={useV2} disabled={busy||(!canActivate&&!useV2)} onChange={e=>setUseV2(e.currentTarget.checked)}/>
         {!canActivate&&<p>Activation impossible : fiche V1 publique ou marchand actif manquant.</p>}
         <Textarea label="Présentation du marchand" minRows={4} value={description} onChange={e=>setDescription(e.currentTarget.value)} disabled={busy}/>
-        <MultiSelect label="Catégories" searchable data={categories.map(c=>({value:String(c.id),label:c.name}))} value={categoryIds} disabled={busy} onChange={ids=>{setCategoryIds(ids);if(!primaryId||!ids.includes(primaryId))setPrimaryId(ids[0]||null);}}/>
-        <Select label="Catégorie principale" data={categories.filter(c=>categoryIds.includes(String(c.id))).map(c=>({value:String(c.id),label:c.name}))} value={primaryId} onChange={setPrimaryId} disabled={busy||!categoryIds.length}/>
-        <Button mt="md" disabled={busy||(categoryIds.length>0&&!primaryId)} onClick={saveMetadata}>Enregistrer les paramètres</Button>
+        <MultiSelect label="Catégories" searchable data={categories.map(c=>({value:String(c.id),label:(c.parent?c.parent.name+' / ':'')+c.name+(c.isActive?'':' (inactive)')}))} value={categoryIds} disabled={busy} onChange={ids=>{setCategoryIds(ids);if(!primaryId||!ids.includes(primaryId))setPrimaryId(ids[0]||null);}}/>
+        <Select label="Catégorie principale" clearable data={categories.filter(c=>categoryIds.includes(String(c.id))).map(c=>({value:String(c.id),label:(c.parent?c.parent.name+' / ':'')+c.name+(c.isActive?'':' (inactive)')}))} value={primaryId} onChange={setPrimaryId} disabled={busy||!categoryIds.length}/>
+        <Button mt="md" disabled={busy} onClick={saveMetadata}>Enregistrer les paramètres</Button>
       </Paper>
       {offers.map((o,i)=><div key={o.cashbackerId+'-'+o.type} className="border rounded p-3 space-y-2">
         <strong>{platforms.find(p=>p.id===o.cashbackerId)?.name} — {o.type==='WEB'?'En ligne':o.type==='GIFT_CARD'?'Bon d’achat':'Automatique'}</strong>
