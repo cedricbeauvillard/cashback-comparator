@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - v2-airbnb-logo-layout
+      - v2-related-taxonomy
       - v2-category-hierarchy
       - v2-merchant-logos
       - v2-dynamic-seo
