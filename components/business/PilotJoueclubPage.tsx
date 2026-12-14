@@ -39,6 +39,13 @@ const Logo: VFC<{url?: string | null; name: string; size?: number; wide?: boolea
 
 const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchantLogoUrl, offers, platforms = [], relatedMerchants = []}) => {
   const {classes} = useStyles();
+  const track = (event: string, params: Record<string,string>) => {
+    if (typeof window === 'undefined') return;
+    const gtag = (window as Window & {gtag?: (...args: unknown[]) => void}).gtag;
+    if (typeof gtag === 'function') gtag('event', event, {merchant: name, merchant_slug: slug, ...params});
+  };
+  const trackOffer = (offer: PilotOffer, placement: string) => track('cashback_click', {cashback_platform: offer.cashbacker.name, cashback_type: offer.type, placement});
+  const trackReview = (platform: string, placement: string) => track('sitescashback_click', {cashback_platform: platform, link_type: 'review', placement});
   const active = offers.filter((o) => o.rate > 0 && o.unit !== 'NONE');
   const smyths = slug.toLowerCase() === 'smyths-toys';
   const noOffer = active.length === 0;
@@ -74,10 +81,10 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
     <div style={{marginTop: 10}}>
       <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8}}>
         {offer.cashbacker.signupBonus > 0 && <span style={{display: 'inline-block', padding: '8px 12px', borderRadius: 9, background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412', fontSize: 13, fontWeight: 800}}>+ {offer.cashbacker.signupBonus} € de bienvenue*</span>}
-        <a href={offer.cashbacker.sponsorshipUrl} target="_blank" rel="noopener noreferrer sponsored" style={{color: '#1d4ed8', fontWeight: 700}}>Profiter de l’offre</a>
+        <a href={offer.cashbacker.sponsorshipUrl} onClick={() => trackOffer(offer, "top_offer")} target="_blank" rel="noopener noreferrer sponsored" style={{color: '#1d4ed8', fontWeight: 700}}>Profiter de l’offre</a>
       </div>
       <div style={{display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 9}}>
-        <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#dbeafe', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {offer.cashbacker.rank} au classement</a>
+        <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" onClick={() => track("sitescashback_click", {link_type: "ranking", placement: "merchant_page"})} target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#dbeafe', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {offer.cashbacker.rank} au classement</a>
         <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#fffbeb', color: '#92400e', fontSize: 13, fontWeight: 800}}>★ {offer.cashbacker.score}/5</span>
       </div>
     </div>
@@ -90,16 +97,16 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
           <div style={{minWidth:0}}><strong style={{fontSize: 18}}>{o.cashbacker.name}</strong>
           {o.cashbacker.signupBonus > 0 && <div style={{display: 'inline-block', marginTop: 7, padding: '6px 10px', borderRadius: 8, background: '#fff7ed', border: '1px solid #fed7aa', color: '#9a3412', fontSize: 13, fontWeight: 800}}>+ {o.cashbacker.signupBonus} € de bienvenue*</div>}
           <div style={{display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 9}}>
-            <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#eff6ff', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {o.cashbacker.rank} au classement</a>
+            <a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" onClick={() => track("sitescashback_click", {link_type: "ranking", placement: "merchant_page"})} target="_blank" rel="noopener noreferrer" style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#eff6ff', color: '#1e40af', fontSize: 13, fontWeight: 800}}>🏅 N° {o.cashbacker.rank} au classement</a>
             <span style={{display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 9px', borderRadius: 7, background: '#fffbeb', color: '#92400e', fontSize: 13, fontWeight: 800}}>★ {o.cashbacker.score}/5</span>
           </div>
         </div>
         </div>
         <strong style={{fontSize: 27, color: '#0f766e'}}>{formatRate(o)}</strong>
         <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-          <a href={o.cashbacker.sponsorshipUrl} target="_blank" rel="noopener noreferrer sponsored"
+          <a href={o.cashbacker.sponsorshipUrl} onClick={() => trackOffer(o, "offer_card")} target="_blank" rel="noopener noreferrer sponsored"
             style={{background: '#2563eb', color: '#fff', padding: '11px 15px', borderRadius: 9, textAlign: 'center', textDecoration: 'none', fontWeight: 700}}>Profiter du cashback</a>
-          <a href={o.cashbacker.reviewsUrl} target="_blank" rel="noopener noreferrer" style={{textAlign: 'center'}}>Lire notre avis</a>
+          <a href={o.cashbacker.reviewsUrl} onClick={() => trackReview(o.cashbacker.name, "offer_card")} target="_blank" rel="noopener noreferrer" style={{textAlign: 'center'}}>Lire notre avis</a>
         </div>
       </div>
       {o.description && <p style={{fontSize: 13, color: '#475569', marginBottom: 0, whiteSpace: 'pre-line'}}>Conditions indiquées : {o.description}</p>}
@@ -157,7 +164,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
           {gifts.length > 0 && <aside style={{background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:12,padding:16,marginTop:16}}>
             <strong>Comment économiser avec les bons d’achat {name} ?</strong>
             <p>Achetez un bon d’achat via une plateforme de cashback, puis utilisez-le pour régler vos achats selon ses conditions. Vérifiez sa validité en ligne ou en magasin et les possibilités de cumul.</p>
-            <a href="https://sitescashback.com/acheter-des-bons-dachat-en-reduction-le-bon-plan-ebuyclub/" target="_blank" rel="noopener noreferrer" style={{color:'#1d4ed8',fontWeight:700}}>Comprendre le cashback sur les bons d’achat →</a>
+            <a href="https://sitescashback.com/acheter-des-bons-dachat-en-reduction-le-bon-plan-ebuyclub/" onClick={() => track("sitescashback_click", {link_type: "gift_card_guide", placement: "merchant_page"})} target="_blank" rel="noopener noreferrer" style={{color:'#1d4ed8',fontWeight:700}}>Comprendre le cashback sur les bons d’achat →</a>
           </aside>}
           {automatic.length > 0 && <aside style={{background:'#f5f3ff',border:'1px solid #ddd6fe',borderRadius:12,padding:16,marginTop:16}}>
             <strong>Comment fonctionne le cashback automatique chez {name} ?</strong>
@@ -172,7 +179,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
               {items.map(renderOffer)}
             </section>;
           })}
-          {smyths && noOffer && <section style={{marginTop: 30}}><h2>Classement des plateformes de cashback</h2><p>Aucune offre Smyths Toys référencée actuellement. Les bonus ci-dessous concernent les inscriptions éligibles, pas un achat chez Smyths Toys.</p>{platforms.map(p => <div key={p.id} style={{border: '1px solid #e2e8f0', borderRadius: 12, padding: 14, marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center'}}><strong>{p.name}</strong><a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer">N° {p.rank} au classement</a><span>★ {p.score}/5</span>{p.signupBonus > 0 && <span>+ {p.signupBonus} € de bienvenue*</span>}<span>Aucun cashback référencé</span><a href={p.reviewsUrl} target="_blank" rel="noopener noreferrer">Lire notre avis</a></div>)}</section>}
+          {smyths && noOffer && <section style={{marginTop: 30}}><h2>Classement des plateformes de cashback</h2><p>Aucune offre Smyths Toys référencée actuellement. Les bonus ci-dessous concernent les inscriptions éligibles, pas un achat chez Smyths Toys.</p>{platforms.map(p => <div key={p.id} style={{border: '1px solid #e2e8f0', borderRadius: 12, padding: 14, marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center'}}><strong>{p.name}</strong><a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" onClick={() => track("sitescashback_click", {link_type: "ranking", placement: "merchant_page"})} target="_blank" rel="noopener noreferrer">N° {p.rank} au classement</a><span>★ {p.score}/5</span>{p.signupBonus > 0 && <span>+ {p.signupBonus} € de bienvenue*</span>}<span>Aucun cashback référencé</span><a href={p.reviewsUrl} onClick={() => trackReview(p.name, "no_offer_ranking")} target="_blank" rel="noopener noreferrer">Lire notre avis</a></div>)}</section>}
           <section style={{marginTop: 36, lineHeight: 1.7}}>
             <h2>Présentation de {name}</h2>
             {merchantDescription?.trim() ? <p style={{whiteSpace:'pre-line'}}>{merchantDescription}</p> : slug.toLowerCase() === 'king-jouet' ? <p>King Jouet est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de société, jeux de construction, figurines, poupées et jeux éducatifs. Retrouvez les offres référencées pour vos achats et comparez également le <a href="/seller/meilleur-cashback-jou%C3%A9club">cashback JouéClub</a> avant de commander.</p> : smyths ? <p>Smyths Toys est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de construction, figurines, jeux de société, jeux vidéo et articles de puériculture. Pour économiser sur vos achats, comparez également les offres des autres enseignes de jouets.</p> : slug.normalize('NFC').toLowerCase() === 'jouéclub' ? <p>JouéClub est une enseigne française spécialisée dans les jeux et jouets : jeux de société, jeux de construction, poupées, figurines et jeux éducatifs. Les achats peuvent être effectués en ligne ou en magasin selon les modalités proposées.</p> : <p>Retrouvez et comparez les offres de cashback disponibles chez {name}, selon les plateformes et les conditions indiquées pour chaque offre.</p>}
