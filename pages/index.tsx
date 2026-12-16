@@ -28,7 +28,27 @@ return <><Head>
 <section><h2>Marchands populaires</h2><p>Retrouvez les offres de vos enseignes préférées.</p><div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">{merchants.map(m=><Link key={m.id} href={'/seller/meilleur-cashback-'+encodeURIComponent(m.slug)}><a style={{background:'white',border:'1px solid #e2e8f0',borderRadius:14,padding:16,textAlign:'center',color:'#172554',textDecoration:'none'}}>{m.logoUrl&&<img src={m.logoUrl} alt="" style={{height:44,width:'100%',objectFit:'contain',marginBottom:8}}/>}<strong>{m.name}</strong><div style={{color:'#15803d',marginTop:8}}>{m.rate!==null?'Jusqu’à '+m.rate.toLocaleString('fr-FR')+' % en ligne':'Comparer les offres'}</div></a></Link>)}</div></section>
 <section><h2>Explorez les catégories</h2><div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">{categories.map((c,i)=>c.slug&&<Link key={c.slug} href={'/categorie/'+encodeURIComponent(c.slug)}><a style={{background:'white',border:'1px solid #e2e8f0',borderRadius:12,padding:16,color:'#172554',textDecoration:'none'}}><span style={{fontSize:25,display:'block'}}>{icons[i]||'🛍️'}</span><strong>{c.name}</strong></a></Link>)}</div></section>
 <section><h2>Trois façons d’économiser</h2><div className="grid sm:grid-cols-3 gap-4">{[['🛒','Cashback en ligne','Activez une offre avant votre achat en ligne.'],['🎁','Bons d’achat','Achetez un bon d’achat avec une remise ou du cashback.'],['💳','Cashback automatique','Profitez des offres éligibles liées à votre carte bancaire.']].map(([icon,title,desc])=><article key={title} className="bg-white border rounded p-5"><span style={{fontSize:28}}>{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
-<section><h2>Comparez les plateformes de cashback</h2><div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{platforms.map(p=>{const referral=p.sponsorshipUrl;return <a key={p.id} href={referral||'/cashbackers'} target={referral?'_blank':undefined} rel={referral?'sponsored noopener noreferrer':undefined} className="block bg-white border rounded p-4 text-center hover:border-blue-500 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" style={{color:'#172554',textDecoration:'none'}}>{p.logoUrl&&<img src={p.logoUrl} alt="" style={{height:40,width:'100%',objectFit:'contain'}}/>}<strong>{p.name}</strong><p style={{color:'#b45309'}}>{p.signupBonus>0?p.signupBonus+' € de bienvenue*':'Voir les conditions'}</p><span style={{color:'#2563eb',fontWeight:600,fontSize:14}}>{referral?'Profiter de l’offre ↗':'En savoir plus →'}</span></a>})}</div><p>* Selon les conditions d’inscription de chaque plateforme. Certains liens sont des liens de parrainage ou affiliés.</p><Link href="/cashbackers"><a>Comparer les plateformes →</a></Link></section>
+<section><h2>Comparez les plateformes de cashback</h2>
+  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+    {platforms.map(p=>{
+      const referral=p.sponsorshipUrl;
+      const profileSlugs:Record<string,string>={ebuyclub:'ebuyclub',igraal:'igraal',poulpeo:'poulpeo',widilo:'widilo',joko:'joko',capitalkoala:'capital-koala'};
+      const key=p.name.toLowerCase().replace(/[^a-z0-9]/g,'');
+      const slug=Object.prototype.hasOwnProperty.call(profileSlugs,key)?profileSlugs[key]:null;
+      const profileUrl=slug?'/cashbackers/'+slug:'/cashbackers';
+      return <article key={p.id} className="bg-white border rounded p-3 sm:p-4 text-center hover:border-blue-500 hover:shadow-sm flex flex-col gap-2" style={{color:'#172554'}}>
+        <a href={referral||profileUrl} target={referral?'_blank':undefined} rel={referral?'sponsored noopener noreferrer':undefined} className="block rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" style={{color:'#172554',textDecoration:'none'}}>
+          {p.logoUrl&&<img src={p.logoUrl} alt="" style={{height:40,width:'100%',objectFit:'contain'}}/>}
+          <strong>{p.name}</strong>
+          <p style={{color:'#b45309',margin:'8px 0'}}>{p.signupBonus>0?p.signupBonus+' € de bienvenue*':'Voir les conditions'}</p>
+          <span className="block rounded-lg px-2 py-2 font-semibold" style={{background:'#2563eb',color:'#fff',fontSize:14}}>{referral?'Profiter de l’offre ↗':'En savoir plus →'}</span>
+        </a>
+        <Link href={profileUrl}><a aria-label={'Notre avis sur '+p.name} className="block rounded-lg border px-2 py-2 font-semibold mt-auto" style={{color:'#1d4ed8',borderColor:'#bfdbfe',textDecoration:'none',fontSize:14}}>Notre avis →</a></Link>
+      </article>
+    })}
+  </div>
+  <p>* Selon les conditions d’inscription de chaque plateforme. Certains liens sont des liens de parrainage ou affiliés.</p><Link href="/cashbackers"><a>Comparer les plateformes →</a></Link>
+</section>
 <section aria-labelledby="expertise-heading" className="bg-white border rounded-xl p-5 sm:p-8" style={{borderColor:'#dbeafe'}}>
   <div className="grid gap-6 md:grid-cols-2 items-center">
     <div>
