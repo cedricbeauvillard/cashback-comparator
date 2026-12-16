@@ -58,7 +58,10 @@ return <><Head>
       <a href="https://sitescashback.com/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-lg px-4 py-3 font-semibold" style={{background:'#2563eb',color:'#fff',textDecoration:'none'}}>Découvrir SitesCashback.com ↗</a>
     </div>
     <div className="rounded-xl p-5 sm:p-6" style={{background:'#eff6ff',border:'1px solid #dbeafe'}}>
-      <h3 style={{fontSize:21,marginTop:0}}>Vu dans Capital sur M6</h3>
+      <div className="flex items-center gap-4 mb-3">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Logo_M6_%282020%2C_fond_clair%29.svg/330px-Logo_M6_%282020%2C_fond_clair%29.svg.png" alt="Logo M6" width={72} height={54} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{width:72,height:54,objectFit:'contain',flexShrink:0}}/>
+        <h3 style={{fontSize:21,margin:0}}>Vu dans Capital sur M6</h3>
+      </div>
       <p>Notre fondateur est intervenu en septembre 2021 dans l’émission Capital pour partager son expertise du cashback.</p>
       <a href="https://sitescashback.com/notre-site-blog-dans-emission-tv-capital-sur-m6-dimanche-5-septembre-2021-cashback/" target="_blank" rel="noopener noreferrer" style={{color:'#1d4ed8',fontWeight:600,textDecoration:'underline'}}>Découvrir notre passage dans Capital ↗</a>
     </div>
