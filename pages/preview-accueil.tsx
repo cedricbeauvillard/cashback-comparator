@@ -29,6 +29,6 @@ const legacy=await prisma.seller.findMany({where:{id:{in:ids}},select:{id:true,s
 const slugs=new Map(legacy.map(s=>[s.id,s.slug]));
 const merchants=sellers.filter(s=>!!slugs.get(s.id)).sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)).map(s=>({id:s.id,name:s.name,logoUrl:s.logoUrl,slug:slugs.get(s.id)!,rate:s.offers.length?Math.max(...s.offers.map(o=>o.rate)):null}));
 const cashbackers=await prisma.cashbackerV2.findMany({where:{isActive:true},orderBy:{rank:'asc'},select:{id:true,name:true,logoUrl:true,signupBonus:true,sponsorshipUrl:true}});
-const platforms=cashbackers.map(p=>{let sponsorshipUrl='';try{const url=new URL(p.sponsorshipUrl.trim());if(url.protocol==='https:'||url.protocol==='http:')sponsorshipUrl=url.href;}catch{}return {...p,sponsorshipUrl};});
+const platforms=cashbackers.filter(p=>!['flouzy','boursobank','boursorama the corner','boursobank the corner'].includes(p.name.trim().toLowerCase())).map(p=>{let sponsorshipUrl='';try{const url=new URL(p.sponsorshipUrl.trim());if(url.protocol==='https:'||url.protocol==='http:')sponsorshipUrl=url.href;}catch{}return {...p,sponsorshipUrl};});
 return {props:{categories,merchants,platforms}};
 };
