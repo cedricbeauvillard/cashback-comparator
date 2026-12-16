@@ -91,7 +91,7 @@ export default function IgraalPage({platform,merchantCount,counts,merchants}:Pro
 
         <section className="bg-white border rounded-xl p-5 sm:p-8">
           <h2 style={{marginTop:0}}>Comment obtenir du cashback avec iGraal ?</h2>
-          <ol className="list-decimal pl-5 space-y-3"><li>Créez un compte iGraal si vous n’en possédez pas.</li><li>Recherchez votre enseigne et vérifiez les modalités de cashback.</li><li>Activez l’offre sur iGraal, puis effectuez votre achat dans les conditions prévues.</li><li>Attendez la validation du cashback avant de demander le paiement de votre cagnotte.</li></ol>
+          <ol className="list-decimal pl-5 space-y-3"><li>Créez un compte iGraal si vous n’en possédez pas{platform.signupBonus>0&&<> et bénéficiez d’un bonus de bienvenue de {platform.signupBonus.toLocaleString('fr-FR')} euros dans votre cagnotte</>}.</li><li>Recherchez votre enseigne et vérifiez les modalités de cashback.</li><li>Activez l’offre sur iGraal, puis effectuez votre achat dans les conditions prévues.</li><li>Attendez la validation du cashback avant de demander le paiement de votre cagnotte.</li></ol>
           <a href="https://sitescashback.com/le-cashback-explique/" target="_blank" rel="noopener noreferrer" style={{color:'#1d4ed8',textDecoration:'underline'}}>Notre guide pour comprendre le cashback ↗</a>
         </section>
 
