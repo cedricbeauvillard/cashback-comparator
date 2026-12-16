@@ -29,6 +29,21 @@ return <><Head>
 <section><h2>Explorez les catégories</h2><div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">{categories.map((c,i)=>c.slug&&<Link key={c.slug} href={'/categorie/'+encodeURIComponent(c.slug)}><a style={{background:'white',border:'1px solid #e2e8f0',borderRadius:12,padding:16,color:'#172554',textDecoration:'none'}}><span style={{fontSize:25,display:'block'}}>{icons[i]||'🛍️'}</span><strong>{c.name}</strong></a></Link>)}</div></section>
 <section><h2>Trois façons d’économiser</h2><div className="grid sm:grid-cols-3 gap-4">{[['🛒','Cashback en ligne','Activez une offre avant votre achat en ligne.'],['🎁','Bons d’achat','Achetez un bon d’achat avec une remise ou du cashback.'],['💳','Cashback automatique','Profitez des offres éligibles liées à votre carte bancaire.']].map(([icon,title,desc])=><article key={title} className="bg-white border rounded p-5"><span style={{fontSize:28}}>{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
 <section><h2>Comparez les plateformes de cashback</h2><div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{platforms.map(p=>{const referral=p.sponsorshipUrl;return <a key={p.id} href={referral||'/cashbackers'} target={referral?'_blank':undefined} rel={referral?'sponsored noopener noreferrer':undefined} className="block bg-white border rounded p-4 text-center hover:border-blue-500 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" style={{color:'#172554',textDecoration:'none'}}>{p.logoUrl&&<img src={p.logoUrl} alt="" style={{height:40,width:'100%',objectFit:'contain'}}/>}<strong>{p.name}</strong><p style={{color:'#b45309'}}>{p.signupBonus>0?p.signupBonus+' € de bienvenue*':'Voir les conditions'}</p><span style={{color:'#2563eb',fontWeight:600,fontSize:14}}>{referral?'Profiter de l’offre ↗':'En savoir plus →'}</span></a>})}</div><p>* Selon les conditions d’inscription de chaque plateforme. Certains liens sont des liens de parrainage ou affiliés.</p><Link href="/cashbackers"><a>Comparer les plateformes →</a></Link></section>
+<section aria-labelledby="expertise-heading" className="bg-white border rounded-xl p-5 sm:p-8" style={{borderColor:'#dbeafe'}}>
+  <div className="grid gap-6 md:grid-cols-2 items-center">
+    <div>
+      <h2 id="expertise-heading" style={{marginTop:0}}>Un comparateur conçu par un expert du cashback</h2>
+      <p>MeilleursCashback.com s’appuie sur l’expérience de <a href="https://sitescashback.com/" target="_blank" rel="noopener noreferrer" style={{color:'#2563eb',textDecoration:'underline'}}>SitesCashback.com</a>, un blog spécialisé dans le cashback et les économies en ligne depuis plus de 10 ans.</p>
+      <p>Notre objectif : vous aider à identifier les meilleures offres et à économiser sur vos achats du quotidien.</p>
+      <a href="https://sitescashback.com/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-lg px-4 py-3 font-semibold" style={{background:'#2563eb',color:'#fff',textDecoration:'none'}}>Découvrir SitesCashback.com ↗</a>
+    </div>
+    <div className="rounded-xl p-5 sm:p-6" style={{background:'#eff6ff',border:'1px solid #dbeafe'}}>
+      <h3 style={{fontSize:21,marginTop:0}}>Vu dans Capital sur M6</h3>
+      <p>Notre fondateur est intervenu en septembre 2021 dans l’émission Capital pour partager son expertise du cashback.</p>
+      <a href="https://sitescashback.com/notre-site-blog-dans-emission-tv-capital-sur-m6-dimanche-5-septembre-2021-cashback/" target="_blank" rel="noopener noreferrer" style={{color:'#1d4ed8',fontWeight:600,textDecoration:'underline'}}>Découvrir notre passage dans Capital ↗</a>
+    </div>
+  </div>
+</section>
 <section><h2>Comment fonctionne le cashback ?</h2><p>Recherchez votre marchand, comparez les taux et choisissez une offre adaptée à votre achat. Vérifiez toujours les conditions avant de commander.</p><a href="https://sitescashback.com/le-cashback-explique/" target="_blank" rel="noopener noreferrer">Découvrir le guide du cashback</a></section></div></main><FooterLinks data={footerData}/></>;
 }
 export const getServerSideProps:GetServerSideProps<Props>=async()=>{
