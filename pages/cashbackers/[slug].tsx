@@ -185,7 +185,7 @@ export default function CashbackerProfile({slug,platform,merchantCount,counts,me
   const action=(extraClass='')=>platform.sponsorshipUrl&&<a href={platform.sponsorshipUrl} target="_blank" rel="sponsored noopener noreferrer" className={'inline-block rounded-lg px-5 py-3 font-semibold text-center '+extraClass} style={{background:'#2563eb',color:'#fff',textDecoration:'none'}}>{signupLabel} ↗</a>;
   return <>
     <Head>
-      <title>{title}</title><meta name="description" content={desc}/><meta name="robots" content="noindex,follow"/>
+      <title>{title}</title><meta name="description" content={desc}/>
       <link rel="canonical" href={canonical}/><link rel="icon" href="/logo.webp"/>
       <meta property="og:title" content={title}/><meta property="og:description" content={desc}/><meta property="og:type" content="website"/><meta property="og:url" content={canonical}/>
     </Head>
@@ -275,11 +275,10 @@ export default function CashbackerProfile({slug,platform,merchantCount,counts,me
   </>;
 }
 
-export const getServerSideProps:GetServerSideProps<Props>=async({params,res})=>{
+export const getServerSideProps:GetServerSideProps<Props>=async({params})=>{
   const requested=params?.slug;
   if(typeof requested!=='string'||!Object.prototype.hasOwnProperty.call(profiles,requested))return {notFound:true};
   const slug=requested as ProfileSlug;
-  res.setHeader('X-Robots-Tag','noindex, follow');
   const cashbackers=await prisma.cashbackerV2.findMany({where:{isActive:true},select:{id:true,name:true,logoUrl:true,signupBonus:true,paymentThreshold:true,paymentMethod:true,sponsorshipUrl:true,reviewsUrl:true}});
   const found=cashbackers.find(p=>normalized(p.name)===normalized(profiles[slug].name));
   if(!found)return {notFound:true};
