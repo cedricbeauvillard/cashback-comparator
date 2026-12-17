@@ -63,6 +63,8 @@ export default async function handler(req:NextApiRequest,res:NextApiResponse){
     }
     if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).end();}
     if(req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin')return res.status(403).end();
+    const origin=req.headers.origin;
+    if(origin){try{if(new URL(origin).host!==req.headers.host)return res.status(403).end();}catch{return res.status(403).end();}}
     if(!req.headers['content-type']?.startsWith('application/json'))return res.status(415).end();
     const {action,ids}=req.body||{};
     if(!validIds(ids)||!['preview','activate'].includes(action))return res.status(400).json({error:'Lot invalide : 1 à 20 identifiants distincts.'});
