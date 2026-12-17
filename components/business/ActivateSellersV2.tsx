@@ -70,6 +70,7 @@ export function ActivateSellersV2(){
       if(String(sheet[0]?.[0]??'').trim().toLowerCase()!=='sellerid')throw Error('L’en-tête de la première colonne doit être sellerId.');
       const entries=sheet.slice(1).filter(row=>row[0]!==null&&row[0]!==undefined&&String(row[0]).trim()!=='');
       if(!entries.length||entries.length>maxBatch)throw Error('Le fichier doit contenir 1 à 20 identifiants.');
+      if(entries.some(row=>typeof row[0]!=='number'&&!(typeof row[0]==='string'&&/^\d+$/.test(row[0].trim()))))throw Error('Chaque sellerId doit être un nombre entier.');
       const ids=entries.map(row=>Number(row[0]));
       if(ids.some(id=>!Number.isSafeInteger(id)||id<=0||id>2147483647)||new Set(ids).size!==ids.length)throw Error('Identifiants invalides ou en double.');
       setSelected(ids);
