@@ -4,7 +4,7 @@ import SearchSvg from '../svg/SearchSvg';
 type Merchant={id:number;name:string;slug:string|null};
 type Offer={cashbackerId:number;type:string;rate:number;unit:string;isActive:boolean;isRangeRate:boolean;description:string|null};
 type Platform={id:number;name:string;isActive:boolean};
-export function SellerUpdaterV2(){
+export function SellerUpdaterV2({initialSellerId}: {initialSellerId?:number}){
   const [description,setDescription]=useState('');
   const [useV2,setUseV2]=useState(false);
   const [savedVersion,setSavedVersion]=useState(false);
@@ -35,6 +35,7 @@ export function SellerUpdaterV2(){
     },250);
     return ()=>{clearTimeout(timer);controller.abort();};
   },[q]);
+  useEffect(()=>{if(initialSellerId){setSelectedId(String(initialSellerId));load(initialSellerId);}},[initialSellerId]);
   async function load(id:number){
     setBusy(true);setMessage('');
     try{
