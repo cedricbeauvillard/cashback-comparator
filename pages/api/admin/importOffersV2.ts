@@ -87,7 +87,7 @@ export default async function handler(req:NextApiRequest,res:NextApiResponse){
       return prisma.cashbackOfferV2.create({data:{sellerId:row.sellerId,cashbackerId:row.cashbackerId,type:row.type as CashbackOfferTypeV2,...data}});
     });
     const results=await prisma.$transaction(operations);
-    const report=plan.entries.map(({row,preview},i)=>({line:row.line,action:preview.action,applied:!('count' in results[i])||results[i].count===1}));
+    const report=plan.entries.map(({row,preview},i)=>{const result=results[i];return {line:row.line,action:preview.action,applied:!('count' in result)||result.count===1};});
     return res.json({report,applied:report.filter(r=>r.applied).length,skipped:report.filter(r=>!r.applied).length});
   }catch{return res.status(500).json({error:'Impossible de terminer l’import. Actualisez et simulez à nouveau avant toute nouvelle validation.'});}
 }
