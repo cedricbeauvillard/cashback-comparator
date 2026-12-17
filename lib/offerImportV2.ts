@@ -53,6 +53,7 @@ export function parseOfferSheet(sheet:unknown[][]):{rows:ImportOffer[];errors:Im
   if(required.some(h=>!present.includes(h))||present.some(h=>!allowed.includes(h))||present.length!==new Set(present).size)return {rows:[],errors:[{line:1,message:'Colonnes manquantes, inconnues ou en double. Utilisez le format indiqué.'}]};
   const get=(r:unknown[],h:string)=>r[headers.indexOf(h)];
   const nonempty=sheet.slice(1).map((cells,i)=>({cells,line:i+2})).filter(({cells})=>cells.some(v=>v!==null&&v!==undefined&&String(v).trim()!==''));
+  if(nonempty.some(({cells})=>cells.some((v,i)=>!headers[i]&&v!==null&&v!==undefined&&String(v).trim()!=='')))return {rows:[],errors:[{line:1,message:'Des données se trouvent dans une colonne sans en-tête.'}]};
   if(nonempty.length>MAX_OFFER_IMPORT)return {rows:[],errors:[{line:0,message:'Maximum '+MAX_OFFER_IMPORT+' offres par lot. Divisez le fichier.'}]};
   const raw=nonempty.map(({cells,line})=>{
     const unit=header(get(cells,'unit'));
