@@ -661,6 +661,372 @@ const content: Record<string, CategoryEditorial> = {
     "tip": "Comparez la durée, le nombre de participants, le créneau choisi et les règles de report ou annulation.",
     "question": "Le cashback est-il validé si une sortie est reportée ?",
     "answer": "Le traitement dépend de la réservation et des conditions de la plateforme."
+  },
+  "pharmacie-parapharmacie": {
+    "intro": "Retrouvez les enseignes de pharmacie et parapharmacie référencées dans le comparateur de cashback.",
+    "tip": "Vérifiez les produits admissibles et les exclusions du panier. Le choix d’un produit de santé ne doit pas dépendre d’un avantage commercial.",
+    "question": "Le cashback couvre-t-il tous les articles de parapharmacie ?",
+    "answer": "Non, les catégories de produits admissibles varient selon le marchand et l’offre."
+  },
+  "complements-alimentaires-nutrition": {
+    "intro": "Retrouvez les boutiques spécialisées en nutrition et les conditions des offres référencées.",
+    "tip": "Comparez les conditions de vente et les frais de livraison ; le cashback ne constitue pas un critère d’efficacité ou d’adéquation d’un produit.",
+    "question": "Un abonnement chez une boutique de nutrition est-il éligible ?",
+    "answer": "Il peut être exclu ou réservé à une première commande ; consultez les modalités."
+  },
+  "optique-lunettes-lentilles": {
+    "intro": "Comparez les offres référencées auprès des enseignes d’optique, lunettes et lentilles.",
+    "tip": "Vérifiez les caractéristiques et services inclus, ainsi que les exclusions, avant de comparer une offre commerciale.",
+    "question": "Les accessoires d’optique peuvent-ils donner droit au cashback ?",
+    "answer": "Vérifiez les produits admissibles et les conditions de l’enseigne."
+  },
+  "hygiene-materiel-medical": {
+    "intro": "Retrouvez les enseignes d’hygiène et de matériel médical référencées dans notre comparateur.",
+    "tip": "Comparez les références et les conditions de vente ; ne choisissez pas un équipement médical sur la seule base d’une récompense.",
+    "question": "Une commande de matériel médical est-elle éligible ?",
+    "answer": "Les exclusions varient selon le type de produit et l’offre ; consultez les conditions."
+  },
+  "bien-etre-relaxation-medecines-douces": {
+    "intro": "Retrouvez les boutiques et prestations de relaxation et de bien-être référencées.",
+    "tip": "Vérifiez le contenu, la durée et les frais d’une prestation avant de réserver ; les offres ne constituent pas une indication sur ses effets pour la santé.",
+    "question": "Une séance réservée puis annulée est-elle éligible ?",
+    "answer": "La validation dépend de la réalisation de la prestation et des conditions de l’offre."
+  },
+  "bien-etre-intime": {
+    "intro": "Retrouvez les enseignes spécialisées en hygiène intime et bien-être référencées dans le comparateur.",
+    "tip": "Vérifiez les modalités d’achat, de livraison et d’éligibilité de la commande, sans présumer que toute la boutique est couverte.",
+    "question": "Le cashback couvre-t-il tous les rayons de ces enseignes ?",
+    "answer": "Vérifiez les conditions et les catégories de produits admissibles."
+  },
+  "achat-de-vehicules-leasing": {
+    "intro": "Retrouvez les offres référencées concernant les services automobiles, achat de véhicules et location longue durée.",
+    "tip": "Examinez séparément le coût du véhicule, les sommes dues et les engagements contractuels ; une prime ne suffit pas à comparer deux contrats.",
+    "question": "Une réservation suffit-elle pour recevoir une prime ?",
+    "answer": "La validation peut dépendre de la réalisation de l’achat ou du contrat et des conditions de l’offre."
+  },
+  "pieces-accessoires-automobiles": {
+    "intro": "Comparez les offres de cashback sur les pièces détachées et accessoires pour automobiles.",
+    "tip": "Vérifiez la compatibilité avec le modèle et la motorisation de votre voiture avant la commande, ainsi que les modalités de retour.",
+    "question": "Les pièces en échange standard sont-elles éligibles ?",
+    "answer": "Vérifiez si les consignes, accessoires ou références concernées sont inclus dans la base de calcul."
+  },
+  "pneus-jantes": {
+    "intro": "Comparez le cashback des enseignes de pneus et jantes pour votre véhicule.",
+    "tip": "Comparez les références à dimensions et caractéristiques identiques, ainsi que le coût du montage et de l’équilibrage.",
+    "question": "Le montage des pneus est-il compris dans le cashback ?",
+    "answer": "Il peut être exclu ; vérifiez si les prestations de montage sont admissibles."
+  },
+  "entretien-reparation-automobile": {
+    "intro": "Retrouvez les offres référencées pour l’entretien automobile, les services de réparation et les centres auto.",
+    "tip": "Comparez le contenu du forfait, les pièces et opérations incluses, et les possibilités de réservation en ligne.",
+    "question": "Une prestation payée au garage donne-t-elle droit au cashback ?",
+    "answer": "Cela dépend du mode de réservation, de paiement et des modalités de l’offre."
+  },
+  "moto-scooter-equipements": {
+    "intro": "Comparez les offres de cashback des enseignes d’équipements moto, scooter, pièces et accessoires.",
+    "tip": "Vérifiez les tailles, les homologations applicables et la compatibilité du matériel avant de comparer les avantages commerciaux.",
+    "question": "Les équipements moto soldés sont-ils éligibles ?",
+    "answer": "Vérifiez les exclusions de marques et d’articles remisés."
+  },
+  "velos-electriques-mobilite-urbaine": {
+    "intro": "Retrouvez les offres de cashback sur les vélos électriques et équipements de mobilité urbaine.",
+    "tip": "Comparez les caractéristiques, la garantie, le service après-vente et les frais de montage ou livraison.",
+    "question": "Les accessoires achetés avec un vélo électrique sont-ils éligibles ?",
+    "answer": "La base de calcul peut exclure certaines références et prestations ; consultez l’offre."
+  },
+  "carburant-recharge-electrique-stationnement": {
+    "intro": "Retrouvez les offres référencées liées au carburant, à la recharge électrique et au stationnement.",
+    "tip": "Vérifiez les stations ou réseaux participants, les éventuels frais d’abonnement et les modes de paiement autorisés.",
+    "question": "Une recharge payée avec une carte est-elle éligible ?",
+    "answer": "Seulement si le réseau et le mode de paiement respectent les modalités de l’offre."
+  },
+  "vtc-covoiturage-services-automobiles": {
+    "intro": "Comparez les offres de cashback référencées pour les services de VTC, covoiturage et déplacements automobiles.",
+    "tip": "Comparez le prix total de la course, les frais annexes et les conditions de réservation.",
+    "question": "Une deuxième course est-elle éligible ?",
+    "answer": "Certaines offres sont réservées au premier trajet ou aux nouveaux utilisateurs."
+  },
+  "cartes-cadeaux": {
+    "intro": "Retrouvez les offres de cashback liées à l’achat de cartes cadeaux et bons d’achat référencés.",
+    "tip": "Vérifiez la date de validité, les magasins participants et la possibilité d’utiliser le solde en plusieurs fois.",
+    "question": "Peut-on acheter une carte cadeau avec du cashback ?",
+    "answer": "Oui lorsque l’offre porte sur ce type de bon et que ses conditions sont respectées."
+  },
+  "coffrets-cadeaux-experiences": {
+    "intro": "Comparez les offres de cashback sur les coffrets cadeaux, expériences et activités à offrir.",
+    "tip": "Vérifiez la durée de validité, les réservations disponibles et les modalités d’échange du coffret.",
+    "question": "Une expérience réservée ultérieurement est-elle éligible ?",
+    "answer": "L’offre peut porter sur l’achat du coffret ou sur l’activité ; vérifiez son fonctionnement."
+  },
+  "cadeaux-personnalises-impression-photo": {
+    "intro": "Comparez le cashback des boutiques de cadeaux personnalisés, livres photo et impression de souvenirs.",
+    "tip": "Vérifiez les dimensions, le nombre de pages, les options d’impression et les délais de fabrication.",
+    "question": "Les options de personnalisation sont-elles incluses ?",
+    "answer": "La base de calcul peut exclure certaines options ou frais, selon l’offre."
+  },
+  "fleurs-bouquets": {
+    "intro": "Retrouvez les offres de cashback des fleuristes et services de livraison de bouquets référencés.",
+    "tip": "Comparez la composition, le format du bouquet, les dates de livraison et les frais selon la destination.",
+    "question": "Les frais de livraison de fleurs sont-ils éligibles ?",
+    "answer": "Ils peuvent être exclus ; vérifiez la base de calcul précisée dans l’offre."
+  },
+  "mariage-anniversaires-articles-de-fete": {
+    "intro": "Comparez les offres de cashback sur les décorations de fête, accessoires de mariage et articles d’anniversaire.",
+    "tip": "Vérifiez les quantités, dimensions et délais de livraison avant l’événement ; comparez le coût du panier complet.",
+    "question": "Les articles de fête personnalisés sont-ils concernés ?",
+    "answer": "Les commandes sur mesure peuvent avoir des exclusions propres à chaque boutique."
+  },
+  "banques-en-ligne-comptes-courants": {
+    "intro": "Retrouvez les offres promotionnelles référencées pour les banques en ligne et ouvertures de comptes courants.",
+    "tip": "Examinez les frais, conditions et services associés au compte indépendamment de la prime annoncée.",
+    "question": "L’ouverture d’un compte garantit-elle une prime ?",
+    "answer": "Non ; les critères d’éligibilité et étapes de validation sont précisés par chaque offre."
+  },
+  "cartes-bancaires-moyens-de-paiement": {
+    "intro": "Retrouvez les offres référencées concernant les cartes bancaires et services de paiement.",
+    "tip": "Comparez les cotisations, frais et conditions d’utilisation avant de tenir compte d’une récompense promotionnelle.",
+    "question": "Une prime est-elle versée dès la demande de carte ?",
+    "answer": "Pas nécessairement : elle peut être soumise à des conditions d’acceptation ou d’utilisation."
+  },
+  "banques-comptes-professionnels": {
+    "intro": "Retrouvez les offres référencées pour les banques professionnelles et comptes destinés aux entreprises.",
+    "tip": "Comparez les frais de tenue de compte, les services inclus et les conditions propres à votre activité.",
+    "question": "Une prime est-elle accessible à toutes les entreprises ?",
+    "answer": "Les critères varient selon l’établissement, le statut de l’entreprise et l’offre."
+  },
+  "epargne-bourse-investissement": {
+    "intro": "Retrouvez les offres promotionnelles recensées pour les services d’épargne, de bourse et d’investissement.",
+    "tip": "Consultez les documents contractuels, les risques et les frais ; l’avantage commercial ne doit pas guider une décision d’investissement.",
+    "question": "Une récompense affichée signifie-t-elle que le placement est sans risque ?",
+    "answer": "Non, elle constitue un avantage distinct des risques et modalités du produit."
+  },
+  "cryptomonnaies": {
+    "intro": "Retrouvez les offres promotionnelles recensées auprès des services liés aux cryptomonnaies.",
+    "tip": "Examinez les risques, conditions de détention, frais et documents du service indépendamment d’un bonus ; celui-ci ne garantit ni gain ni sécurité.",
+    "question": "La récompense promotionnelle garantit-elle un rendement ?",
+    "answer": "Non, elle est distincte de l’évolution éventuelle de la valeur des actifs et des frais."
+  },
+  "credits-financement": {
+    "intro": "Retrouvez les offres référencées concernant les services de crédit et financement.",
+    "tip": "Examinez les frais, la durée, le coût total et les obligations contractuelles avant toute décision ; une prime ne les remplace pas.",
+    "question": "Une simple simulation donne-t-elle droit à une prime ?",
+    "answer": "Cela dépend de l’offre ; la validation peut être conditionnée à une souscription effective."
+  },
+  "assurance-auto-moto": {
+    "intro": "Retrouvez les offres référencées pour les assurances auto et moto.",
+    "tip": "Comparez les garanties, exclusions, franchises et conditions contractuelles indépendamment de la récompense.",
+    "question": "Un devis d’assurance suffit-il pour recevoir une prime ?",
+    "answer": "Certaines offres exigent une souscription effective ou d’autres étapes précisées dans leurs modalités."
+  },
+  "assurance-habitation": {
+    "intro": "Retrouvez les offres référencées auprès des assureurs habitation.",
+    "tip": "Comparez les garanties, franchises et conditions tenant à votre logement avant de prendre en compte un avantage promotionnel.",
+    "question": "La prime est-elle validée dès la demande de devis ?",
+    "answer": "Pas nécessairement ; consultez les critères de souscription et de validation."
+  },
+  "mutuelle-assurance-sante": {
+    "intro": "Retrouvez les offres référencées pour les services de complémentaire santé et assurances santé.",
+    "tip": "Examinez les garanties, exclusions, cotisations et documents contractuels ; une offre promotionnelle ne remplace pas cette comparaison.",
+    "question": "La récompense est-elle disponible pour tout contrat ?",
+    "answer": "Les contrats et profils admissibles varient selon l’assureur et les conditions de l’offre."
+  },
+  "autres-assurances": {
+    "intro": "Retrouvez les offres promotionnelles recensées auprès d’assureurs spécialisés.",
+    "tip": "Comparez le périmètre des garanties, les exclusions et la durée du contrat indépendamment de la prime.",
+    "question": "Une prime couvre-t-elle tous les types d’assurances d’un assureur ?",
+    "answer": "L’offre peut être limitée à un produit ou à un profil de souscripteur particulier."
+  },
+  "forfaits-mobiles-esim": {
+    "intro": "Comparez les offres de cashback référencées sur les forfaits mobiles, cartes SIM et eSIM.",
+    "tip": "Comparez le prix mensuel, les données incluses, la couverture recherchée et les frais d’activation ou changement de forfait.",
+    "question": "Un changement de forfait chez le même opérateur est-il éligible ?",
+    "answer": "Certaines offres exigent une nouvelle ligne ou un nouveau client ; consultez les conditions."
+  },
+  "box-internet-fibre": {
+    "intro": "Retrouvez les offres référencées sur les abonnements internet, fibre et box.",
+    "tip": "Comparez le tarif après promotion, les frais de mise en service ou de résiliation et les services inclus.",
+    "question": "Une migration vers la fibre est-elle éligible ?",
+    "answer": "Cela dépend du fournisseur et de la nature de la souscription admissible."
+  },
+  "television-streaming-video": {
+    "intro": "Comparez les offres référencées pour les services de télévision et streaming vidéo.",
+    "tip": "Vérifiez le catalogue qui vous intéresse, le nombre d’écrans, les publicités et les conditions de renouvellement.",
+    "question": "Le cashback est-il versé à chaque mensualité ?",
+    "answer": "Ce n’est pas garanti : les offres peuvent être limitées à une première souscription."
+  },
+  "streaming-musical-abonnements-numeriques": {
+    "intro": "Retrouvez les offres de cashback référencées pour le streaming musical et les abonnements numériques.",
+    "tip": "Comparez la formule individuelle ou familiale et le tarif normal après une période d’essai.",
+    "question": "Une période d’essai gratuite déclenche-t-elle un cashback ?",
+    "answer": "La validation peut exiger un abonnement payant selon les conditions de l’offre."
+  },
+  "fournisseurs-d-electricite-de-gaz": {
+    "intro": "Retrouvez les offres promotionnelles référencées pour les fournisseurs de gaz et d’électricité.",
+    "tip": "Comparez le coût de l’abonnement et de la consommation, les conditions d’évolution des prix et les documents contractuels.",
+    "question": "Une demande de changement de fournisseur suffit-elle ?",
+    "answer": "La récompense peut dépendre de l’activation effective du contrat et d’autres conditions."
+  },
+  "alarmes-telesurveillance": {
+    "intro": "Comparez les offres référencées pour les systèmes d’alarme et services de télésurveillance.",
+    "tip": "Comparez le coût du matériel, de la pose et de l’abonnement, ainsi que la durée d’engagement et les services inclus.",
+    "question": "L’installation est-elle comptabilisée dans le cashback ?",
+    "answer": "Cela dépend de la prestation et de la base de calcul prévue par l’offre."
+  },
+  "vpn-antivirus-cybersecurite": {
+    "intro": "Retrouvez les offres de cashback sur les abonnements VPN, antivirus et logiciels de sécurité numérique.",
+    "tip": "Comparez les fonctionnalités, le nombre d’appareils et le coût du renouvellement ; vérifiez la provenance et la fiabilité du service.",
+    "question": "Le renouvellement d’une licence est-il éligible ?",
+    "answer": "Certaines offres ne couvrent que les premiers achats ou abonnements."
+  },
+  "marketplaces-generalistes": {
+    "intro": "Comparez les offres de cashback référencées auprès des marketplaces généralistes.",
+    "tip": "Identifiez le vendeur de l’article, les frais de livraison, le rayon et les exclusions avant d’acheter.",
+    "question": "Tous les vendeurs partenaires sont-ils couverts ?",
+    "answer": "Non, l’offre peut être limitée à certaines enseignes partenaires ou catégories de produits."
+  },
+  "grands-magasins": {
+    "intro": "Retrouvez les offres de cashback des grands magasins pour vos achats de mode, beauté et maison.",
+    "tip": "Vérifiez les marques exclues et les différences de conditions entre site en ligne et bon d’achat en magasin.",
+    "question": "Le cashback est-il identique sur chaque rayon ?",
+    "answer": "Certaines offres varient selon le rayon, la marque ou le mode de commande."
+  },
+  "ventes-privees": {
+    "intro": "Comparez les offres de cashback des sites de ventes privées et opérations éphémères.",
+    "tip": "Vérifiez le prix total, les délais de livraison et la compatibilité de l’offre avec la vente promotionnelle.",
+    "question": "Le cashback fonctionne-t-il sur une vente privée ?",
+    "answer": "Cela dépend des opérations et catégories autorisées par les conditions du marchand."
+  },
+  "discount-destockage-outlets": {
+    "intro": "Retrouvez les offres de cashback sur les boutiques de discount, déstockage et outlets.",
+    "tip": "Comparez la référence exacte et l’état du produit, les frais de retour et les conditions des opérations de déstockage.",
+    "question": "Les articles en fin de série sont-ils éligibles ?",
+    "answer": "Les exclusions relatives aux déstockages varient selon la boutique et l’offre."
+  },
+  "seconde-main-petites-annonces": {
+    "intro": "Retrouvez les offres référencées sur les services de seconde main et petites annonces.",
+    "tip": "Comparez l’état, les frais de protection ou de livraison et les modalités de retour ; vérifiez l’identité du vendeur.",
+    "question": "Les achats à un particulier sont-ils couverts ?",
+    "answer": "L’éligibilité dépend du service et du type de transaction concerné par l’offre."
+  },
+  "hebergement-web-creation-de-sites": {
+    "intro": "Comparez les offres de cashback sur les hébergements web, noms de domaine et services de création de sites.",
+    "tip": "Comparez le tarif de renouvellement, les services inclus, les limites techniques et les frais de transfert.",
+    "question": "Le renouvellement d’un hébergement est-il éligible ?",
+    "answer": "Certaines offres ne concernent que de nouvelles souscriptions ou certains plans."
+  },
+  "logiciels-services-numeriques-intelligence-artificielle": {
+    "intro": "Retrouvez les offres de cashback sur les logiciels, services numériques et outils d’intelligence artificielle référencés.",
+    "tip": "Comparez les limites d’usage, le nombre de licences, le prix du renouvellement et les règles de traitement des données.",
+    "question": "Les extensions et options payantes sont-elles éligibles ?",
+    "answer": "Elles peuvent être exclues du calcul selon la licence et les conditions."
+  },
+  "fournitures-de-bureau-impression-professionnelle": {
+    "intro": "Comparez les offres de cashback sur les fournitures de bureau, services d’impression et équipements professionnels.",
+    "tip": "Comparez le prix par unité, les quantités minimales, les frais de livraison et la qualité du service d’impression.",
+    "question": "Les achats en volume donnent-ils droit au cashback ?",
+    "answer": "Vérifiez les plafonds, exclusions de comptes professionnels et règles de facturation."
+  },
+  "services-aux-entreprises-entrepreneurs": {
+    "intro": "Retrouvez les offres référencées auprès des prestataires de services aux entreprises et entrepreneurs.",
+    "tip": "Comparez les services inclus, les frais récurrents et les modalités de résiliation indépendamment de l’avantage commercial.",
+    "question": "Une souscription au nom d’une entreprise est-elle éligible ?",
+    "answer": "Cela dépend du type de compte, de la formule choisie et des conditions de l’offre."
+  },
+  "formation-langues-soutien-scolaire": {
+    "intro": "Comparez les offres de cashback référencées sur les services de formation, applications de langues et soutien scolaire.",
+    "tip": "Comparez le programme, la durée d’accès, les conditions de renouvellement et les éventuels frais supplémentaires.",
+    "question": "Les abonnements de formation renouvelés sont-ils éligibles ?",
+    "answer": "Certaines offres sont réservées à la première inscription ou souscription."
+  },
+  "livraison-demenagement-stockage": {
+    "intro": "Retrouvez les offres de cashback référencées sur les services de livraison, déménagement et stockage.",
+    "tip": "Comparez le volume, la distance, la durée de stockage et les prestations effectivement incluses.",
+    "question": "Une option d’emballage est-elle comptabilisée ?",
+    "answer": "Les options et frais supplémentaires peuvent être exclus de la base de calcul."
+  },
+  "immobilier-services-a-domicile": {
+    "intro": "Retrouvez les offres référencées pour les services liés à l’habitat, à l’immobilier et aux prestations à domicile.",
+    "tip": "Comparez les devis, la nature des prestations, les engagements et les modalités de décision avant tout paiement.",
+    "question": "La simple demande de devis donne-t-elle droit à une récompense ?",
+    "answer": "Cela dépend de l’offre : certaines nécessitent une prestation réalisée et validée."
+  },
+  "rencontres-autres-services-aux-particuliers": {
+    "intro": "Retrouvez les offres promotionnelles référencées pour les abonnements et services aux particuliers.",
+    "tip": "Vérifiez les services inclus, les règles de confidentialité, le prix du renouvellement et la facilité de résiliation.",
+    "question": "Un essai gratuit est-il éligible ?",
+    "answer": "Certaines offres exigent un abonnement payant ; consultez les conditions."
+  },
+  "maillots-de-bain": {
+    "intro": "Comparez les offres de cashback sur les maillots de bain, bikinis et vêtements de plage.",
+    "tip": "Comparez les tailles et les pièces vendues séparément, ainsi que les modalités de retour spécifiques.",
+    "question": "Les ensembles de plage sont-ils éligibles ?",
+    "answer": "Vérifiez les exclusions des lots, marques et opérations promotionnelles."
+  },
+  "mode-de-luxe": {
+    "intro": "Retrouvez les offres de cashback auprès des boutiques de mode de luxe et créateurs référencés.",
+    "tip": "Comparez la référence, les matières, la provenance et les conditions de retour ; les taux peuvent varier selon les marques.",
+    "question": "Les marques de créateurs sont-elles toujours admissibles ?",
+    "answer": "Certaines marques et collections font l’objet d’exclusions propres à l’offre."
+  },
+  "mode-ethique-seconde-main": {
+    "intro": "Comparez les offres de cashback sur les enseignes de mode éthique et de vêtements de seconde main.",
+    "tip": "Vérifiez les informations sur les matières, l’état de l’article et la politique de retour, indépendamment du taux.",
+    "question": "Les vêtements d’occasion sont-ils éligibles ?",
+    "answer": "Cela dépend du vendeur, du type d’achat et des conditions de la plateforme."
+  },
+  "mode-specialisee-vetements-professionnels": {
+    "intro": "Retrouvez les offres de cashback des boutiques de vêtements spécialisés et tenues professionnelles.",
+    "tip": "Vérifiez les tailles, caractéristiques et exigences professionnelles applicables avant de comparer les tarifs.",
+    "question": "Un achat de tenue professionnelle est-il admissible ?",
+    "answer": "Vérifiez si les commandes professionnelles et références concernées sont couvertes."
+  },
+  "composants-accessoires-informatiques": {
+    "intro": "Comparez les offres de cashback sur les composants informatiques, périphériques et accessoires de PC.",
+    "tip": "Comparez les références et compatibilités matérielles exactes, en tenant compte des accessoires nécessaires.",
+    "question": "Le cashback s’applique-t-il aux composants en précommande ?",
+    "answer": "Les nouveautés et précommandes peuvent être exclues ; vérifiez l’offre."
+  },
+  "photo-video-drones": {
+    "intro": "Retrouvez les offres de cashback sur les appareils photo, matériel vidéo, drones et accessoires.",
+    "tip": "Comparez le modèle avec ses objectifs, batteries et accessoires inclus, ainsi que la garantie.",
+    "question": "Un kit photo ou drone est-il éligible ?",
+    "answer": "L’offre peut exclure certains kits, marques ou références récentes."
+  },
+  "maison-connectee-domotique": {
+    "intro": "Comparez les offres de cashback sur les équipements de domotique, objets connectés et accessoires pour la maison.",
+    "tip": "Vérifiez la compatibilité des protocoles et des équipements, les éventuels abonnements et les accessoires indispensables.",
+    "question": "Les abonnements associés aux équipements sont-ils inclus ?",
+    "answer": "Ils peuvent faire l’objet de conditions séparées ou être exclus de l’offre."
+  },
+  "imprimantes-consommables": {
+    "intro": "Retrouvez les offres de cashback sur les imprimantes, scanners, cartouches et toners.",
+    "tip": "Comparez le coût de l’appareil avec celui des consommables compatibles et le volume d’usage prévu.",
+    "question": "Les cartouches et toners donnent-ils droit au cashback ?",
+    "answer": "Les consommables peuvent bénéficier de conditions distinctes de celles des imprimantes."
+  },
+  "jeux-d-exterieur": {
+    "intro": "Comparez les offres de cashback sur les portiques, trampolines, jeux de jardin et autres jouets d’extérieur.",
+    "tip": "Vérifiez les dimensions, recommandations d’âge, l’espace nécessaire et le contenu du colis avant d’acheter.",
+    "question": "La livraison des jeux volumineux est-elle incluse ?",
+    "answer": "Les frais de transport peuvent être exclus de la base de calcul du cashback."
+  },
+  "couches-alimentation-soins-bebe": {
+    "intro": "Retrouvez les offres de cashback des boutiques de couches, articles d’hygiène et alimentation pour bébé.",
+    "tip": "Comparez le prix à l’unité et les modalités de livraison ou d’abonnement, en choisissant les produits indépendamment du cashback.",
+    "question": "Les commandes récurrentes de couches sont-elles éligibles ?",
+    "answer": "L’offre peut être limitée à une première commande ou exclure les abonnements."
+  },
+  "chambre-mobilier-enfant": {
+    "intro": "Comparez les offres de cashback sur les meubles, rangements et accessoires de chambre d’enfant.",
+    "tip": "Vérifiez les dimensions, l’âge recommandé, les caractéristiques du mobilier et les frais de livraison ou montage.",
+    "question": "Une chambre complète achetée en lot est-elle éligible ?",
+    "answer": "Vérifiez les conditions relatives aux offres groupées et services optionnels."
+  },
+  "fournitures-scolaires-activites-enfants": {
+    "intro": "Comparez les offres de cashback sur les fournitures scolaires, cartables et matériel pour activités d’enfants.",
+    "tip": "Comparez le prix du panier complet en tenant compte des quantités, lots et frais d’expédition, notamment à la rentrée.",
+    "question": "Les lots de fournitures sont-ils concernés ?",
+    "answer": "Cela dépend des références incluses et des exclusions des opérations de rentrée."
   }
 };
 
