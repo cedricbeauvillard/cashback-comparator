@@ -4,6 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import {NextRouter, useRouter} from 'next/router';
 import {VFC,useState} from 'react';
+import {ExcelOffersV2} from '../../components/business/ExcelOffersV2';
 import {AdminDashboardV2} from '../../components/business/AdminDashboardV2';
 import {ActivateSellersV2} from '../../components/business/ActivateSellersV2';
 import {SellerUpdaterV2} from '../../components/business/SellerUpdaterV2';
@@ -70,6 +71,7 @@ const BackOffice: VFC<BackOfficeProps> = (props: BackOfficeProps) => {
               <Tabs.Tab value="gallery">Marchands V1</Tabs.Tab>
               <Tabs.Tab value="v2">Gestion des marchands V2</Tabs.Tab>
               <Tabs.Tab value="activation">Activation V2 par lot</Tabs.Tab>
+              <Tabs.Tab value="offersImport">Import Excel offres V2</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="dashboard" pt="xs"><AdminDashboardV2 active={activeTab==='dashboard'} openSeller={openSeller} openActivation={openActivation}/></Tabs.Panel>
             <Tabs.Panel value="gallery" pt="xs" className="h-full">
@@ -78,6 +80,7 @@ const BackOffice: VFC<BackOfficeProps> = (props: BackOfficeProps) => {
 
             <Tabs.Panel value="v2" pt="xs"><SellerUpdaterV2 key={sellerTarget?.serial||0} initialSellerId={sellerTarget?.id}/></Tabs.Panel>
             <Tabs.Panel value="activation" pt="xs"><ActivateSellersV2 key={activationTarget.serial} initialCategoryId={activationTarget.id}/></Tabs.Panel>
+            <Tabs.Panel value="offersImport" pt="xs"><ExcelOffersV2 active={activeTab==='offersImport'}/></Tabs.Panel>
             <Tabs.Panel value="messages" pt="xs">
               Messages tab content
             </Tabs.Panel>
