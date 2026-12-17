@@ -2,7 +2,7 @@ const siteUrl = process.env.NEXT_PUBLIC_DOMAIN_URL;
 
 module.exports = {
   siteUrl,
-  exclude: ['/404', '/preview-accueil', '/preview-cashbackers'],
+  exclude: ['/404', '/preview-accueil', '/preview-cashbackers', '/nouveaux-marchands'],
   generateRobotsTxt: true,
   robotsTxtOptions: {
     policies: [
