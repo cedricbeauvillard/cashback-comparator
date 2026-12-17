@@ -19,7 +19,16 @@ export type PilotOffer = {
   };
 };
 
-type Props = {name: string; slug: string; merchantDescription?: string | null; merchantLogoUrl?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
+export type MerchantCategoryLink = {name: string; slug: string; parent: {name: string; slug: string} | null};
+
+const categoryPath = (slug: string) => '/categorie/' + encodeURIComponent(slug);
+const cashbackerProfile = (name: string) => {
+  const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const slugs: Record<string, string> = {igraal: 'igraal', ebuyclub: 'ebuyclub', poulpeo: 'poulpeo', widilo: 'widilo', joko: 'joko', capitalkoala: 'capital-koala'};
+  return Object.prototype.hasOwnProperty.call(slugs, key) ? '/cashbackers/' + slugs[key] : undefined;
+};
+
+type Props = {merchantCategories?: MerchantCategoryLink[]; name: string; slug: string; merchantDescription?: string | null; merchantLogoUrl?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
 const useStyles = createStyles((theme) => ({
   content: {maxWidth: 1180, width: '100%', margin: '1rem', padding: '1.5rem', borderRadius: 16,
     [theme.fn.smallerThan('sm')]: {padding: '1rem', margin: '0.5rem'}},
@@ -37,7 +46,9 @@ const Logo: VFC<{url?: string | null; name: string; size?: number; wide?: boolea
   </span>;
 };
 
-const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchantLogoUrl, offers, platforms = [], relatedMerchants = []}) => {
+const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchantLogoUrl, offers, platforms = [], relatedMerchants = [], merchantCategories = []}) => {
+  const mainCategory = merchantCategories[0];
+  const otherCategories = merchantCategories.slice(1).filter(c => c.slug !== mainCategory?.parent?.slug);
   const {classes} = useStyles();
   const active = offers.filter((o) => o.rate > 0 && o.unit !== 'NONE');
   const smyths = slug.toLowerCase() === 'smyths-toys';
@@ -99,7 +110,8 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
         <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
           <a href={o.cashbacker.sponsorshipUrl} target="_blank" rel="noopener noreferrer sponsored"
             style={{background: '#2563eb', color: '#fff', padding: '11px 15px', borderRadius: 9, textAlign: 'center', textDecoration: 'none', fontWeight: 700}}>Profiter du cashback</a>
-          <a href={o.cashbacker.reviewsUrl} target="_blank" rel="noopener noreferrer" style={{textAlign: 'center'}}>Lire notre avis</a>
+          {cashbackerProfile(o.cashbacker.name) && <a href={cashbackerProfile(o.cashbacker.name)} style={{textAlign: 'center'}}>Fiche {o.cashbacker.name}</a>}
+          <a href={o.cashbacker.reviewsUrl} target="_blank" rel="noopener noreferrer" style={{textAlign: 'center'}}>Lire notre avis détaillé</a>
         </div>
       </div>
       {o.description && <p style={{fontSize: 13, color: '#475569', marginBottom: 0, whiteSpace: 'pre-line'}}>Conditions indiquées : {o.description}</p>}
@@ -119,9 +131,18 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
       <SearchHeader />
       <div style={{display: 'flex', justifyContent: 'center'}}>
         <Card withBorder className={classes.content}>
-          <p style={{color: '#64748b', fontSize: 13}}>Comparateur de cashback / {name}</p>
+          <nav aria-label="Fil d’Ariane" style={{color: '#64748b', fontSize: 13, margin: '1em 0', lineHeight: 1.7}}>
+            <a href="/">Accueil</a>
+            {mainCategory?.parent && <> / <a href={categoryPath(mainCategory.parent.slug)}>{mainCategory.parent.name}</a></>}
+            {mainCategory && <> / <a href={categoryPath(mainCategory.slug)}>{mainCategory.name}</a></>}
+            {' / '}<span aria-current="page">{name}</span>
+          </nav>
           <div style={{display:"flex",alignItems:"center",gap:14}}><Logo url={merchantLogoUrl} name={name} size={72}/><h1 style={{fontSize: 'clamp(1.7rem, 3vw, 2.5rem)', marginTop: 8}}>Cashback {name} : comparez les offres</h1></div>
           <p>{noOffer ? `Aucune offre de cashback positive n’est actuellement référencée chez ${name} parmi les plateformes comparées.` : `Comparez les offres de cashback chez ${name}. Les taux sont indicatifs et soumis aux conditions des plateformes.`}</p>
+          {otherCategories.length > 0 && <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 16, fontSize: 13}}>
+            <span style={{color: '#475569'}}>Autres catégories :</span>
+            {otherCategories.map(c => <a key={c.slug} href={categoryPath(c.slug)} style={{background: '#eff6ff', borderRadius: 8, padding: '4px 9px', color: '#1d4ed8'}}>{c.name}</a>)}
+          </div>}
           {smyths && noOffer && <section style={{background: '#f0fdf4', borderRadius: 14, padding: 20, marginTop: 20}}><h2>Où acheter vos jouets avec du cashback ?</h2><p>Comparez les offres disponibles chez ces enseignes alternatives avant votre achat.</p><div className={classes.columns}><a href="/seller/meilleur-cashback-king-jouet" style={{fontWeight: 700, color: '#1d4ed8'}}>Comparer le cashback King Jouet →</a><a href="/seller/meilleur-cashback-jou%C3%A9club" style={{fontWeight: 700, color: '#1d4ed8'}}>Comparer le cashback JouéClub →</a></div></section>}
           {!noOffer && <div className={classes.columns} style={{margin: '22px 0', ...(automatic.length ? {gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))'} : {})}}>
             <div style={{background: '#eff6ff', borderRadius: 14, padding: 20}}>
@@ -172,7 +193,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
               {items.map(renderOffer)}
             </section>;
           })}
-          {smyths && noOffer && <section style={{marginTop: 30}}><h2>Classement des plateformes de cashback</h2><p>Aucune offre Smyths Toys référencée actuellement. Les bonus ci-dessous concernent les inscriptions éligibles, pas un achat chez Smyths Toys.</p>{platforms.map(p => <div key={p.id} style={{border: '1px solid #e2e8f0', borderRadius: 12, padding: 14, marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center'}}><strong>{p.name}</strong><a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer">N° {p.rank} au classement</a><span>★ {p.score}/5</span>{p.signupBonus > 0 && <span>+ {p.signupBonus} € de bienvenue*</span>}<span>Aucun cashback référencé</span><a href={p.reviewsUrl} target="_blank" rel="noopener noreferrer">Lire notre avis</a></div>)}</section>}
+          {smyths && noOffer && <section style={{marginTop: 30}}><h2>Classement des plateformes de cashback</h2><p>Aucune offre Smyths Toys référencée actuellement. Les bonus ci-dessous concernent les inscriptions éligibles, pas un achat chez Smyths Toys.</p>{platforms.map(p => <div key={p.id} style={{border: '1px solid #e2e8f0', borderRadius: 12, padding: 14, marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center'}}><strong>{p.name}</strong><a href="https://sitescashback.com/classement-des-meilleurs-sites-de-cashback/" target="_blank" rel="noopener noreferrer">N° {p.rank} au classement</a><span>★ {p.score}/5</span>{p.signupBonus > 0 && <span>+ {p.signupBonus} € de bienvenue*</span>}<span>Aucun cashback référencé</span>{cashbackerProfile(p.name) && <a href={cashbackerProfile(p.name)}>Fiche {p.name}</a>}<a href={p.reviewsUrl} target="_blank" rel="noopener noreferrer">Lire notre avis détaillé</a></div>)}</section>}
           <section style={{marginTop: 36, lineHeight: 1.7}}>
             <h2>Présentation de {name}</h2>
             {merchantDescription?.trim() ? <p style={{whiteSpace:'pre-line'}}>{merchantDescription}</p> : slug.toLowerCase() === 'king-jouet' ? <p>King Jouet est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de société, jeux de construction, figurines, poupées et jeux éducatifs. Retrouvez les offres référencées pour vos achats et comparez également le <a href="/seller/meilleur-cashback-jou%C3%A9club">cashback JouéClub</a> avant de commander.</p> : smyths ? <p>Smyths Toys est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de construction, figurines, jeux de société, jeux vidéo et articles de puériculture. Pour économiser sur vos achats, comparez également les offres des autres enseignes de jouets.</p> : slug.normalize('NFC').toLowerCase() === 'jouéclub' ? <p>JouéClub est une enseigne française spécialisée dans les jeux et jouets : jeux de société, jeux de construction, poupées, figurines et jeux éducatifs. Les achats peuvent être effectués en ligne ou en magasin selon les modalités proposées.</p> : <p>Retrouvez et comparez les offres de cashback disponibles chez {name}, selon les plateformes et les conditions indiquées pour chaque offre.</p>}
