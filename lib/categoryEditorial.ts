@@ -445,6 +445,222 @@ const content: Record<string, CategoryEditorial> = {
     "tip": "Comparez le service fourni, la durée de garde, les conditions d’annulation et les frais éventuels avant réservation.",
     "question": "Une garde annulée donne-t-elle droit au cashback ?",
     "answer": "Le cashback dépend généralement de la réalisation de la prestation et des conditions de la plateforme."
+  },
+  "chaussures": {
+    "intro": "Comparez les offres de cashback des boutiques de chaussures pour trouver des modèles de ville, sandales et bottes.",
+    "tip": "Comparez le modèle et la pointure exacts ; vérifiez le coût de retour si la taille ne convient pas.",
+    "question": "Le cashback est-il conservé après un retour ?",
+    "answer": "Un remboursement peut annuler le cashback associé ; les modalités dépendent de la plateforme."
+  },
+  "baskets-sneakers": {
+    "intro": "Retrouvez les offres de cashback des boutiques de baskets, sneakers et chaussures lifestyle.",
+    "tip": "Comparez le modèle, le coloris, la taille et la référence exacte. Certaines éditions ou lancements peuvent être exclus.",
+    "question": "Les sneakers en édition limitée sont-elles éligibles ?",
+    "answer": "Vérifiez les exclusions de marques et de références avant de commander."
+  },
+  "maroquinerie-sacs-bagages": {
+    "intro": "Comparez le cashback sur les sacs à main, portefeuilles, valises et accessoires de voyage.",
+    "tip": "Comparez les dimensions, le poids et la garantie des bagages ; pour un sac, vérifiez les matières et finitions du modèle exact.",
+    "question": "Les articles de maroquinerie en outlet donnent-ils droit au cashback ?",
+    "answer": "Les offres outlet peuvent avoir leurs propres exclusions ; vérifiez les modalités."
+  },
+  "bijoux-joaillerie": {
+    "intro": "Retrouvez les offres de cashback des bijouteries et joailleries pour vos achats de bagues, colliers et bracelets.",
+    "tip": "Vérifiez les caractéristiques du bijou, les pierres, les dimensions et les conditions de mise à taille ou de retour avant comparaison.",
+    "question": "Les bijoux personnalisés sont-ils éligibles ?",
+    "answer": "Certains articles gravés ou réalisés sur mesure peuvent être exclus selon les conditions."
+  },
+  "montres": {
+    "intro": "Comparez les offres de cashback sur les montres classiques, chronographes et accessoires horlogers.",
+    "tip": "Comparez la référence, le type de mouvement, les matériaux et les conditions de garantie de chaque modèle.",
+    "question": "Une montre en promotion donne-t-elle droit au cashback ?",
+    "answer": "Vérifiez les exclusions de marques et les règles de cumul promotionnel."
+  },
+  "lunettes-de-soleil-accessoires-de-mode": {
+    "intro": "Retrouvez les offres de cashback sur les lunettes de soleil, ceintures et autres accessoires de mode.",
+    "tip": "Comparez des références identiques et vérifiez les caractéristiques des verres lorsque vous achetez des lunettes.",
+    "question": "Les accessoires de marques de luxe sont-ils éligibles ?",
+    "answer": "Certaines marques ou gammes peuvent être exclues ; consultez les modalités."
+  },
+  "bricolage-outillage": {
+    "intro": "Comparez les offres de cashback sur les outils manuels, électroportatifs et fournitures de bricolage.",
+    "tip": "Vérifiez si la batterie, le chargeur ou les embouts sont compris dans le coffret avant de comparer le coût d’un outil.",
+    "question": "Les packs d’outillage en promotion sont-ils éligibles ?",
+    "answer": "Vérifiez les exclusions de lots, de marques et de codes promotionnels."
+  },
+  "construction-travaux-renovation": {
+    "intro": "Retrouvez les offres de cashback sur les matériaux de construction, fournitures et produits de rénovation.",
+    "tip": "Comparez les quantités utiles pour votre chantier et les frais de livraison des matériaux volumineux avant de commander.",
+    "question": "Les achats en grande quantité donnent-ils droit au cashback ?",
+    "answer": "Des plafonds ou exclusions peuvent s’appliquer aux commandes en volume et aux comptes professionnels."
+  },
+  "electricite-plomberie-sanitaire": {
+    "intro": "Comparez les offres de cashback des enseignes d’électricité, plomberie et équipements sanitaires.",
+    "tip": "Vérifiez les dimensions, normes et compatibilités des références nécessaires à votre installation ; ne comparez que des produits adaptés.",
+    "question": "Le matériel professionnel est-il éligible ?",
+    "answer": "Vérifiez si l’offre inclut les produits et commandes de nature professionnelle."
+  },
+  "jardinage-plantes": {
+    "intro": "Comparez les offres de cashback des jardineries pour vos achats de plantes, graines et matériel de jardinage.",
+    "tip": "Tenez compte des dimensions, des besoins de la plante et des modalités de livraison ; les végétaux peuvent avoir des frais spécifiques.",
+    "question": "Le cashback est-il applicable aux plantes livrées ?",
+    "answer": "Vérifiez si les végétaux et leur mode d’expédition font partie des produits éligibles."
+  },
+  "mobilier-de-jardin-amenagement-exterieur": {
+    "intro": "Retrouvez les offres de cashback sur les salons de jardin, parasols et équipements d’aménagement extérieur.",
+    "tip": "Comparez les dimensions, matières, accessoires compris et frais de transport des meubles d’extérieur.",
+    "question": "Les ensembles de salon de jardin sont-ils éligibles ?",
+    "answer": "Les offres groupées peuvent avoir des conditions distinctes ; vérifiez la fiche de l’enseigne."
+  },
+  "piscines-spas-barbecues": {
+    "intro": "Comparez les offres de cashback sur les piscines, spas, barbecues et accessoires d’aménagement estival.",
+    "tip": "Vérifiez les dimensions et les équipements nécessaires à l’installation ; comparez le coût total avec accessoires et livraison.",
+    "question": "Les accessoires inclus dans un pack sont-ils couverts ?",
+    "answer": "Cela dépend de la référence et des modalités de l’offre."
+  },
+  "renovation-energetique-panneaux-solaires": {
+    "intro": "Retrouvez les offres de cashback référencées pour certains équipements de rénovation énergétique et panneaux solaires.",
+    "tip": "Comparez les caractéristiques du matériel, les garanties et le coût complet de l’installation ; une prime ne remplace pas l’examen du devis.",
+    "question": "Une offre de cashback couvre-t-elle la pose ?",
+    "answer": "Cela dépend du fournisseur et de la prestation incluse ; vérifiez les conditions avant de signer un devis."
+  },
+  "gros-electromenager": {
+    "intro": "Comparez le cashback des enseignes de gros électroménager pour vos achats de réfrigérateurs, lave-linge ou fours.",
+    "tip": "Comparez le modèle exact, les dimensions, l’efficacité énergétique annoncée et les frais de livraison ou installation.",
+    "question": "La reprise de l’ancien appareil donne-t-elle du cashback ?",
+    "answer": "Vérifiez le traitement des services annexes et de leur coût dans les conditions."
+  },
+  "petit-electromenager": {
+    "intro": "Retrouvez les offres de cashback sur les appareils de petit électroménager pour la cuisine et le quotidien.",
+    "tip": "Comparez les puissances, capacités et accessoires fournis plutôt que les seuls taux affichés.",
+    "question": "Un appareil vendu avec des accessoires est-il éligible ?",
+    "answer": "Vérifiez les règles concernant les packs et références concernées."
+  },
+  "robots-de-cuisine-machines-a-cafe": {
+    "intro": "Comparez les offres de cashback sur les robots de cuisine, machines à café et appareils de préparation.",
+    "tip": "Comparez les capacités, accessoires inclus et consommables nécessaires à l’usage régulier de l’appareil.",
+    "question": "Les capsules ou accessoires achetés avec la machine sont-ils concernés ?",
+    "answer": "Les catégories de consommables et appareils peuvent avoir des conditions différentes."
+  },
+  "aspirateurs-entretien": {
+    "intro": "Retrouvez les offres de cashback sur les aspirateurs, robots aspirateurs et appareils d’entretien du logement.",
+    "tip": "Vérifiez les accessoires, filtres et consommables, ainsi que l’autonomie annoncée pour un appareil sans fil.",
+    "question": "Les accessoires de rechange donnent-ils droit au cashback ?",
+    "answer": "Certaines catégories de pièces et consommables peuvent être exclues."
+  },
+  "chauffage-climatisation-traitement-de-l-air": {
+    "intro": "Comparez les offres de cashback sur les équipements de chauffage, climatiseurs, ventilateurs et purificateurs d’air.",
+    "tip": "Comparez les performances annoncées, la taille de l’appareil et les éventuels frais d’installation ou de filtres de remplacement.",
+    "question": "Le cashback inclut-il les services de pose ?",
+    "answer": "Uniquement si ces prestations sont éligibles selon les conditions de l’offre."
+  },
+  "supermarches-hypermarches": {
+    "intro": "Comparez le cashback des supermarchés et hypermarchés référencés pour vos courses alimentaires et achats du quotidien.",
+    "tip": "Comparez le panier complet avec les bons d’achat utilisables, les minima de commande et les rayons exclus.",
+    "question": "Le cashback est-il utilisable dans tous les magasins ?",
+    "answer": "Vérifiez les enseignes, points de vente et modes de paiement participants."
+  },
+  "courses-en-ligne-drive-livraison": {
+    "intro": "Retrouvez les offres de cashback sur les courses en ligne, retraits drive et services de livraison à domicile.",
+    "tip": "Comparez les frais de livraison, le seuil minimal de panier et les conditions réservées à une première commande.",
+    "question": "Le retrait drive est-il éligible au cashback ?",
+    "answer": "Cela dépend du mode de commande et des conditions de la plateforme."
+  },
+  "livraison-de-repas": {
+    "intro": "Comparez les offres de cashback référencées sur les services de livraison de repas.",
+    "tip": "Vérifiez les frais de service, de livraison et le montant minimal du panier, ainsi que le statut de nouveau client.",
+    "question": "Les frais de livraison d’un repas sont-ils inclus dans le cashback ?",
+    "answer": "Leur inclusion dépend de la base de calcul indiquée par l’offre."
+  },
+  "restaurants-restauration-rapide": {
+    "intro": "Retrouvez les offres de cashback liées aux restaurants, chaînes de restauration et services de commande de repas.",
+    "tip": "Vérifiez si l’offre concerne les commandes en ligne, les bons d’achat ou le paiement sur place, ainsi que les restaurants participants.",
+    "question": "Une commande au comptoir est-elle éligible ?",
+    "answer": "Seulement si le type d’offre et le restaurant permettent ce mode d’achat."
+  },
+  "epicerie-fine-produits-du-terroir": {
+    "intro": "Comparez les offres de cashback sur les boutiques d’épicerie fine, produits régionaux et spécialités alimentaires.",
+    "tip": "Comparez le poids, les quantités et les frais d’expédition, notamment pour les produits frais ou fragiles.",
+    "question": "Les paniers de produits régionaux sont-ils concernés ?",
+    "answer": "Vérifiez si les coffrets, paniers et produits concernés sont éligibles."
+  },
+  "alimentation-bio-specialisee": {
+    "intro": "Retrouvez les offres de cashback sur les boutiques d’alimentation bio et produits alimentaires spécialisés.",
+    "tip": "Comparez les prix au kilo et les frais d’envoi pour des produits identiques ; vérifiez les labels indépendamment du taux.",
+    "question": "Les abonnements aux produits alimentaires sont-ils concernés ?",
+    "answer": "Certaines offres sont limitées à une première commande ; consultez leurs modalités."
+  },
+  "cafe-the-chocolats-confiseries": {
+    "intro": "Comparez les offres de cashback sur le café, le thé, les chocolats et confiseries auprès des boutiques référencées.",
+    "tip": "Comparez le prix au kilo, le nombre de portions et la compatibilité des capsules avec votre machine.",
+    "question": "Les capsules et coffrets sont-ils toujours éligibles ?",
+    "answer": "Le cashback dépend des références incluses et des règles relatives aux lots ou abonnements."
+  },
+  "vins-bieres-spiritueux": {
+    "intro": "Retrouvez les enseignes de boissons référencées et les conditions de cashback indiquées pour les achats autorisés.",
+    "tip": "Comparez les caractéristiques du produit et les frais de livraison ; la vente d’alcool est réservée aux personnes légalement autorisées à acheter.",
+    "question": "Les frais d’expédition sont-ils inclus dans le calcul ?",
+    "answer": "Les conditions de la plateforme précisent la base éligible et les éventuelles exclusions."
+  },
+  "box-alimentaires-paniers-recettes": {
+    "intro": "Comparez les offres de cashback sur les box alimentaires, produits en coffret et paniers de recettes.",
+    "tip": "Regardez le prix par portion, les frais de livraison et le tarif normal après une promotion de bienvenue.",
+    "question": "Le cashback est-il valable sur les livraisons suivantes ?",
+    "answer": "Il peut être réservé à une première commande ou souscription ; vérifiez les conditions."
+  },
+  "jeux-video-consoles-gaming": {
+    "intro": "Comparez les offres de cashback sur les jeux vidéo, consoles, manettes, accessoires et équipements gaming.",
+    "tip": "Comparez la version du jeu, le support et les accessoires inclus. Les consoles ou précommandes peuvent être exclues même si d’autres produits sont éligibles.",
+    "question": "Les jeux dématérialisés et précommandes donnent-ils droit au cashback ?",
+    "answer": "Cela dépend des règles de l’enseigne et des catégories couvertes par l’offre."
+  },
+  "jeux-de-societe-collections": {
+    "intro": "Retrouvez les offres de cashback sur les jeux de société, jeux de cartes, figurines et articles de collection.",
+    "tip": "Comparez l’édition, la langue, les extensions incluses et les frais de livraison pour un produit identique.",
+    "question": "Les articles de collection en édition limitée sont-ils éligibles ?",
+    "answer": "Certaines références ou précommandes peuvent être exclues."
+  },
+  "livres-bd-mangas": {
+    "intro": "Comparez les offres de cashback des librairies et boutiques de livres, bandes dessinées et mangas.",
+    "tip": "Vérifiez l’édition, le format et les frais de livraison ; certains articles peuvent être exclus de l’offre en raison des conditions de vente.",
+    "question": "Les livres et livres numériques sont-ils toujours concernés ?",
+    "answer": "Les conditions peuvent différer selon le format, la catégorie et le marchand."
+  },
+  "presse-magazines": {
+    "intro": "Retrouvez les offres de cashback sur les achats de presse, magazines et abonnements aux publications référencées.",
+    "tip": "Comparez la durée de l’abonnement, le nombre de numéros et le tarif après une offre de lancement.",
+    "question": "Le renouvellement d’un abonnement est-il éligible ?",
+    "answer": "Les offres peuvent être limitées aux premières souscriptions ; consultez leurs conditions."
+  },
+  "musique-instruments": {
+    "intro": "Comparez les offres de cashback sur les instruments de musique, accessoires, disques et équipements musicaux.",
+    "tip": "Comparez les références exactes et accessoires fournis ; pour un instrument, vérifiez la garantie et les frais de retour.",
+    "question": "Les instruments en packs sont-ils concernés ?",
+    "answer": "Vérifiez les exclusions concernant les offres groupées et les marques."
+  },
+  "cinema-concerts-spectacles": {
+    "intro": "Retrouvez les offres de cashback sur les billets de cinéma, places de concerts et spectacles.",
+    "tip": "Comparez la date, la catégorie de place, les frais de réservation et les conditions d’échange ou annulation.",
+    "question": "Les frais de billetterie donnent-ils droit au cashback ?",
+    "answer": "Ils peuvent être exclus de la base de calcul ; vérifiez les modalités."
+  },
+  "billetterie-sportive-evenements": {
+    "intro": "Comparez les offres de cashback sur les billets de rencontres sportives et événements référencés.",
+    "tip": "Comparez le match ou l’événement exact, le placement, les frais de service et les conditions de revente ou d’échange.",
+    "question": "Les abonnements et pass sportifs sont-ils éligibles ?",
+    "answer": "Les conditions peuvent distinguer billets unitaires et abonnements."
+  },
+  "loisirs-creatifs-couture-mercerie": {
+    "intro": "Comparez les offres de cashback sur les fournitures de loisirs créatifs, tissus, fils et matériel de mercerie.",
+    "tip": "Comparez les longueurs, formats et quantités réellement incluses ; un prix au mètre facilite la comparaison des matières.",
+    "question": "Les fournitures au détail sont-elles éligibles ?",
+    "answer": "Vérifiez si les coupons, articles découpés et lots figurent dans les produits admissibles."
+  },
+  "activites-sorties-de-loisirs": {
+    "intro": "Retrouvez les offres de cashback sur les réservations d’activités, sorties en famille et loisirs référencés.",
+    "tip": "Comparez la durée, le nombre de participants, le créneau choisi et les règles de report ou annulation.",
+    "question": "Le cashback est-il validé si une sortie est reportée ?",
+    "answer": "Le traitement dépend de la réservation et des conditions de la plateforme."
   }
 };
 
