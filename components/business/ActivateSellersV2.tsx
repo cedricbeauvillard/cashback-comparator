@@ -8,11 +8,11 @@ const endpoint='/api/admin/activateSellersV2';
 const maxBatch=20;
 const offerNames:Record<string,string>={WEB:'En ligne',GIFT_CARD:'Bon d’achat',AUTOMATIC:'Automatique'};
 
-export function ActivateSellersV2(){
+export function ActivateSellersV2({initialCategoryId}: {initialCategoryId?:number|null}){
   const [rows,setRows]=useState<Row[]>([]);
   const [categories,setCategories]=useState<Category[]>([]);
   const [q,setQ]=useState('');
-  const [categoryId,setCategoryId]=useState<string|null>(null);
+  const [categoryId,setCategoryId]=useState<string|null>(initialCategoryId?String(initialCategoryId):null);
   const [next,setNext]=useState<number|null>(null);
   const [cursor,setCursor]=useState<number|null>(null);
   const [selected,setSelected]=useState<number[]>([]);
