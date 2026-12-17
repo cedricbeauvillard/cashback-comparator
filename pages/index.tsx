@@ -7,9 +7,12 @@ import {SearchHeader} from '../components/generic/SearchHeader';
 import {SellerSearchBar} from '../components/business/SellerSearchBar';
 import {FooterLinks} from '../components/generic/FooterLinks';
 import {footerData} from '../components/_static';
-type Props={categories:{name:string;slug:string|null}[];merchants:{id:number;name:string;slug:string;logoUrl:string|null;rate:number|null}[];platforms:{id:number;name:string;signupBonus:number;logoUrl:string|null;sponsorshipUrl:string}[]};
+import {getRecentMerchants} from '../lib/recentMerchants';
+import type {RecentMerchant} from '../lib/recentMerchants';
+import {RecentMerchantsSection} from '../components/business/RecentMerchants';
+type Props={recentMerchants:RecentMerchant[];categories:{name:string;slug:string|null}[];merchants:{id:number;name:string;slug:string;logoUrl:string|null;rate:number|null}[];platforms:{id:number;name:string;signupBonus:number;logoUrl:string|null;sponsorshipUrl:string}[]};
 const icons=['👕','👟','💄','🌿','🛋️','🛠️','💻','🍳','🛒','✈️','🚗','🏃','🎮','🧸','🐾','💳','📱','🎁','🛍️','💼'];
-export default function Home({categories,merchants,platforms}:Props){
+export default function Home({categories,merchants,platforms,recentMerchants}:Props){
 return <><Head>
 <title>MeilleursCashback – Comparez les meilleures offres de cashback</title>
 <link rel="icon" href="/logo.webp"/>
@@ -26,6 +29,7 @@ return <><Head>
 <section style={{background:'#eff6ff',padding:'48px 16px',textAlign:'center'}}><div className="mx-auto max-w-3xl"><p style={{color:'#2563eb',fontWeight:700}}>LE COMPARATEUR DE CASHBACK</p><h1 style={{fontSize:'clamp(30px,5vw,52px)',lineHeight:1.12,margin:'12px 0'}}>Vos achats, moins chers.</h1><p style={{fontSize:18}}>Comparez les offres de cashback avant chaque achat et trouvez la plateforme qui vous convient.</p><div style={{maxWidth:650,margin:'24px auto'}}><SellerSearchBar/></div><Link href="/sellers"><a>Voir tous les marchands →</a></Link></div></section>
 <div className="mx-auto max-w-6xl px-4 py-8 space-y-10">
 <section><h2>Marchands populaires</h2><p>Retrouvez les offres de vos enseignes préférées.</p><div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">{merchants.map(m=><Link key={m.id} href={'/seller/meilleur-cashback-'+encodeURIComponent(m.slug)}><a style={{background:'white',border:'1px solid #e2e8f0',borderRadius:14,padding:16,textAlign:'center',color:'#172554',textDecoration:'none'}}>{m.logoUrl&&<img src={m.logoUrl} alt="" style={{height:44,width:'100%',objectFit:'contain',marginBottom:8}}/>}<strong>{m.name}</strong><div style={{color:'#15803d',marginTop:8}}>{m.rate!==null?'Jusqu’à '+m.rate.toLocaleString('fr-FR')+' % en ligne':'Comparer les offres'}</div></a></Link>)}</div></section>
+<RecentMerchantsSection merchants={recentMerchants}/>
 <section><h2>Explorez les catégories</h2><div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">{categories.map((c,i)=>c.slug&&<Link key={c.slug} href={'/categorie/'+encodeURIComponent(c.slug)}><a style={{background:'white',border:'1px solid #e2e8f0',borderRadius:12,padding:16,color:'#172554',textDecoration:'none'}}><span style={{fontSize:25,display:'block'}}>{icons[i]||'🛍️'}</span><strong>{c.name}</strong></a></Link>)}</div></section>
 <section><h2>Trois façons d’économiser</h2><div className="grid sm:grid-cols-3 gap-4">{[['🛒','Cashback en ligne','Activez une offre avant votre achat en ligne.'],['🎁','Bons d’achat','Achetez un bon d’achat avec une remise ou du cashback.'],['💳','Cashback automatique','Profitez des offres éligibles liées à votre carte bancaire.']].map(([icon,title,desc])=><article key={title} className="bg-white border rounded p-5"><span style={{fontSize:28}}>{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></section>
 <section><h2>Comparez les plateformes de cashback</h2>
@@ -78,5 +82,7 @@ const slugs=new Map(legacy.map(s=>[s.id,s.slug]));
 const merchants=sellers.filter(s=>!!slugs.get(s.id)).sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)).map(s=>({id:s.id,name:s.name,logoUrl:s.logoUrl,slug:slugs.get(s.id)!,rate:s.offers.length?Math.max(...s.offers.map(o=>o.rate)):null}));
 const cashbackers=await prisma.cashbackerV2.findMany({where:{isActive:true},orderBy:{rank:'asc'},select:{id:true,name:true,logoUrl:true,signupBonus:true,sponsorshipUrl:true}});
 const platforms=cashbackers.filter(p=>{const name=p.name.toLowerCase().replace(/[^a-z0-9]/g,'');return !['flouzy','boursobank','boursorama','thecorner'].some(excluded=>name.includes(excluded));}).map(p=>{let sponsorshipUrl='';try{const url=new URL(p.sponsorshipUrl.trim());if(url.protocol==='https:'||url.protocol==='http:')sponsorshipUrl=url.href;}catch{}return {...p,sponsorshipUrl};});
-return {props:{categories,merchants,platforms}};
+let recentMerchants:RecentMerchant[]=[];
+try { recentMerchants=await getRecentMerchants(6); } catch(error) { console.error('Recent merchants unavailable',error); }
+return {props:{categories,merchants,platforms,recentMerchants}};
 };
