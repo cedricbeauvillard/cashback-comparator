@@ -9,7 +9,7 @@ import {ItemCashbackerDesktop} from '../../components/business/ItemCashbackerDes
 import {ItemCashbackerMobile} from '../../components/business/ItemCashbackerMobile';
 import {SellerSearchBar} from '../../components/business/SellerSearchBar';
 import TestSellerPage from '../../components/business/TestSellerPage';
-import PilotJoueclubPage, {PilotOffer} from '../../components/business/PilotJoueclubPage';
+import PilotJoueclubPage, {PilotOffer, MerchantCategoryLink} from '../../components/business/PilotJoueclubPage';
 import {emptyRateData, RateData} from '../../components/business/types';
 import {FooterLinks} from '../../components/generic/FooterLinks';
 import {SearchHeader} from '../../components/generic/SearchHeader';
@@ -52,7 +52,7 @@ const useStyles = createStyles((theme) => ({
 export interface SellerPageProps {
   seller: Seller;
   cashbackers: Cashbacker[] | null;
-  joueclubV2?: {name: string; slug: string; merchantDescription?: string | null; merchantLogoUrl?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
+  joueclubV2?: {merchantCategories?: MerchantCategoryLink[]; name: string; slug: string; merchantDescription?: string | null; merchantLogoUrl?: string | null; offers: PilotOffer[]; platforms?: PilotOffer['cashbacker'][]; relatedMerchants?: {name: string; slug: string}[]};
 }
 
 /*
@@ -344,9 +344,19 @@ export const getServerSideProps: GetServerSideProps<SellerPageProps, {pid: strin
     {
       const v2 = await prisma.sellerV2.findUnique({
         where: {id: seller.id},
-        include: {categories: {where: {category: {isActive: true}}, include: {category: true}}, offers: {where: {isActive: true}, include: {cashbacker: true}}},
+        include: {categories: {where: {category: {isActive: true}}, include: {category: {include: {parent: {select: {name: true, slug: true, isActive: true, code: true}}}}}}, offers: {where: {isActive: true}, include: {cashbacker: true}}},
       });
       if (v2?.useV2 && v2.isActive) {
+        const merchantCategories: MerchantCategoryLink[] = [];
+        const seenCategories = new Set<string>();
+        for (const link of [...v2.categories].sort((a,b) => Number(b.isPrimary) - Number(a.isPrimary) || a.category.sortOrder - b.category.sortOrder || a.category.name.localeCompare(b.category.name, 'fr'))) {
+          const c = link.category;
+          if (c.code === null || !c.slug || !c.slug.trim() || seenCategories.has(c.slug)) continue;
+          seenCategories.add(c.slug);
+          const parent = c.parent;
+          merchantCategories.push({name: c.name, slug: c.slug, parent: parent?.isActive && parent.code !== null && parent.slug && parent.slug !== c.slug ? {name: parent.name, slug: parent.slug} : null});
+          if (merchantCategories.length === 6) break;
+        }
         let relatedMerchants: {name: string; slug: string}[] = [];
         try {
           const modern = v2.categories.filter(c => c.category.code !== null);
@@ -390,6 +400,7 @@ export const getServerSideProps: GetServerSideProps<SellerPageProps, {pid: strin
           console.error('Related merchants unavailable', error);
         }
         joueclubV2 = {
+          merchantCategories,
           relatedMerchants,
           name: v2.name,
           merchantDescription: v2.description,
