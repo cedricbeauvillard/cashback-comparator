@@ -4,6 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import {NextRouter, useRouter} from 'next/router';
 import {VFC} from 'react';
+import {ActivateSellersV2} from '../../components/business/ActivateSellersV2';
 import {SellerUpdaterV2} from '../../components/business/SellerUpdaterV2';
 import {SellerUpdater} from '../../components/business/SellerUpdater';
 import LogoutSvg from '../../components/svg/LogoutSvg';
@@ -32,14 +33,14 @@ const BackOffice: VFC<BackOfficeProps> = (props: BackOfficeProps) => {
       </Head>
       <main className="flex flex-col items-center">
         <Card
-          className="w-3/4 mt-24"
+          className="w-full sm:w-3/4 mt-4 sm:mt-24"
           style={{height: 'auto'}}
           radius="md"
           p="xl"
           withBorder
           {...props}
         >
-          <div className="flex flex-row justify-between">
+          <div className="flex flex-wrap gap-3 justify-between">
             <Text size="lg" weight={500}>
               Menu
             </Text>
@@ -61,12 +62,14 @@ const BackOffice: VFC<BackOfficeProps> = (props: BackOfficeProps) => {
             <Tabs.List>
               <Tabs.Tab value="gallery">Marchands V1</Tabs.Tab>
               <Tabs.Tab value="v2">Gestion des marchands V2</Tabs.Tab>
+              <Tabs.Tab value="activation">Activation V2 par lot</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="gallery" pt="xs" className="h-full">
               <SellerUpdater></SellerUpdater>
             </Tabs.Panel>
 
             <Tabs.Panel value="v2" pt="xs"><SellerUpdaterV2 /></Tabs.Panel>
+            <Tabs.Panel value="activation" pt="xs"><ActivateSellersV2 /></Tabs.Panel>
             <Tabs.Panel value="messages" pt="xs">
               Messages tab content
             </Tabs.Panel>
