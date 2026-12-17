@@ -7,6 +7,7 @@ import {prisma} from '../../lib/prisma';
 import {SearchHeader} from '../../components/generic/SearchHeader';
 import {FooterLinks} from '../../components/generic/FooterLinks';
 import {footerData} from '../../components/_static';
+import {getCategoryEditorial} from '../../lib/categoryEditorial';
 
 type CategoryLink={name:string;slug:string|null};
 type Offer={type:string;rate:number;unit:string;isRangeRate:boolean;platform:string};
@@ -69,8 +70,9 @@ export default function CategoryPage({category,parent,children,siblings,merchant
   const title=category.seoTitle||'Cashback '+category.name+' : comparez les offres | MeilleursCashback';
   const examples=merchants.slice(0,3).map(m=>m.name).join(', ');
   const fallbackDesc=examples?'Comparez les offres de cashback de la catégorie '+category.name+', notamment '+examples+'. Retrouvez les taux et les plateformes avant vos achats.':'Comparez les offres de cashback des marchands de la catégorie '+category.name+' et découvrez les enseignes de notre comparateur.';
-  const description=category.seoDescription||fallbackDesc;
-  const intro=category.description||fallbackDesc;
+  const editorial=getCategoryEditorial(category.slug);
+  const description=category.seoDescription?.trim()||editorial?.intro||fallbackDesc;
+  const intro=category.description?.trim()||editorial?.intro||fallbackDesc;
   return <>
     <Head><title>{title}</title><meta name="description" content={description}/><meta name="robots" content={indexable?'index,follow':'noindex,follow'}/><link rel="canonical" href={canonicalUrl(category.slug!)}/><link rel="icon" href="/logo.webp"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/></Head>
     <SearchHeader/>
@@ -87,12 +89,14 @@ export default function CategoryPage({category,parent,children,siblings,merchant
         {siblings.length>0&&<section><h2>Autres sous-catégories de {parent?.name}</h2><CategoryLinks links={siblings}/></section>}
         <section className="bg-white border rounded-xl p-5 sm:p-8">
           <h2 style={{marginTop:0}}>Comment économiser sur vos achats dans la catégorie {category.name} ?</h2>
+          {editorial && <p style={{lineHeight:1.6}}>{editorial.tip}</p>}
           <ol className="list-decimal pl-5 space-y-2"><li>Choisissez une enseigne de cette catégorie.</li><li>Comparez les offres en ligne, les bons d’achat et le cashback automatique disponibles.</li><li>Vérifiez les conditions de la plateforme avant d’effectuer votre achat.</li></ol>
           <p>Les montants en euros et les taux en pourcentage ne sont pas directement comparables sans connaître le montant de votre achat. Les différents types de cashback ne sont pas automatiquement cumulables.</p>
           <a href="https://sitescashback.com/le-cashback-explique/" target="_blank" rel="noopener noreferrer" style={{color:'#1d4ed8',fontWeight:600}}>Comprendre le cashback et son fonctionnement ↗</a>
         </section>
         <section className="space-y-3"><h2>Questions fréquentes</h2>
           {[
+            ...(editorial ? [[editorial.question, editorial.answer]] : []),
             ['Comment trouver le meilleur cashback pour '+category.name+' ?','Recherchez votre marchand dans la liste et consultez sa fiche pour comparer les plateformes et les conditions. Les taux peuvent varier selon les promotions.'],
             ['Les offres de cashback sont-elles cumulables ?','Cela dépend des conditions de chaque plateforme et de chaque enseigne. Vérifiez la compatibilité des offres, notamment lors d’un paiement par bon d’achat.'],
             ['Pourquoi certaines enseignes ne sont-elles pas présentes ?','La sélection affiche les marchands avec une offre positive recensée dans notre comparateur V2 pour cette catégorie. Retrouvez d’autres enseignes dans le comparateur complet.']
