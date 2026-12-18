@@ -41,7 +41,7 @@ const Login: VFC<LoginProps> = (props: LoginProps) => {
         <meta property="og:site_name" content="MeilleursCashback" />
       </Head>
       <main className="flex flex-col items-center">
-        <Paper className="w-1/4 mt-24" radius="md" p="xl" withBorder {...props}>
+        <Paper className="w-full max-w-md mt-8 sm:mt-24" radius="md" p="xl" withBorder {...props}>
           <Text size="lg" weight={500}>
             Connexion
           </Text>
