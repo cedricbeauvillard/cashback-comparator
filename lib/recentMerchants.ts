@@ -29,38 +29,31 @@ export async function getRecentMerchants(limit: number): Promise<RecentMerchant[
       where: {
         isActive: true,
         redirectSellerId: null,
-        useV2: true,
         ...(beforeId === undefined ? {} : {id: {lt: beforeId}}),
         offers: {some: positiveOffer},
       },
       orderBy: {id: 'desc'},
       take: 100,
       select: {
-        id: true, name: true, logoUrl: true,
+        id: true, name: true, slug: true, logoUrl: true,
         offers: {where: positiveOffer, select: {type: true, unit: true, rate: true}},
       },
     });
     if (batch.length === 0) break;
     beforeId = batch[batch.length - 1].id;
-    const legacy = await prisma.seller.findMany({
-      where: {id: {in: batch.map(s => s.id)}, AND: [{slug: {not: null}}, {slug: {not: ''}}]},
-      select: {id: true, slug: true, logoUrl: true},
-    });
-    const byId = new Map(legacy.map(s => [s.id, s]));
     for (const seller of batch) {
-      const old = byId.get(seller.id);
-      if (!old || !old.slug || !old.slug.trim() || seenSlugs.has(old.slug)) continue;
+      if (!seller.slug?.trim() || seenSlugs.has(seller.slug)) continue;
       const web = seller.offers.filter(o => o.type === 'WEB');
       const max = (unit: RateUnit) => {
         const rates = web.filter(o => o.unit === unit).map(o => o.rate);
         return rates.length ? Math.max(...rates) : null;
       };
       result.push({
-        id: seller.id, name: seller.name, slug: old.slug,
-        logoUrl: seller.logoUrl || old.logoUrl || null,
+        id: seller.id, name: seller.name, slug: seller.slug,
+        logoUrl: seller.logoUrl || null,
         webPercent: max(RateUnit.Percent), webEuro: max(RateUnit.Euro),
       });
-      seenSlugs.add(old.slug);
+      seenSlugs.add(seller.slug);
       if (result.length === size) break;
     }
     if (batch.length < 100) break;

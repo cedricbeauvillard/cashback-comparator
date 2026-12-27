@@ -1,31 +1,12 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import {Seller} from '@prisma/client';
+import type {NextApiRequest,NextApiResponse} from 'next';
 import {prisma} from '../../../lib/prisma';
-import type {NextApiRequest, NextApiResponse} from 'next';
-
-export type topSellerReq = {};
-
-export default async function handler(req: NextApiRequest, res: NextApiResponse<Seller[] | null>) {
-  try {
-    const query = req.query;
-
-    const {name, onlyActives} = query;
-
-    const filterActives = onlyActives === 'true';
-
-    const sellers = await prisma.$queryRawUnsafe<Seller[]>(
-      // DO NOT pass in or accept user input here
-      `SELECT DISTINCT id, name, slug FROM Seller WHERE ${
-        filterActives ? 'slug IS NOT NULL AND' : ''
-      } NAME LIKE '%${name}%' ORDER BY name ASC LIMIT 10;`
-    );
-
-    if (!sellers) {
-      res.status(400);
-    }
-
-    res.status(200).json(sellers);
-  } catch (e) {
-    res.status(400);
-  }
+import {publicSellerWhere,sellerSelection,uniqueSlugs} from '../../../lib/publicSellersV2';
+export default async function handler(req:NextApiRequest,res:NextApiResponse){
+  if(req.method!=='GET')return res.status(405).end();
+  const name=typeof req.query.name==='string'?req.query.name.trim():'';
+  if(!name||name.length>120)return res.status(200).json([]);
+  try{
+    const rows=await prisma.sellerV2.findMany({where:{...publicSellerWhere,name:{contains:name}},select:sellerSelection,orderBy:[{name:'asc'},{id:'asc'}],take:30});
+    return res.json(uniqueSlugs(rows).slice(0,10));
+  }catch{return res.status(500).json([]);}
 }

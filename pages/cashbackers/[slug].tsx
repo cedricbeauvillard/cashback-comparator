@@ -283,18 +283,17 @@ export const getServerSideProps:GetServerSideProps<Props>=async({params})=>{
   const found=cashbackers.find(p=>normalized(p.name)===normalized(profiles[slug].name));
   if(!found)return {notFound:true};
   const positive:Prisma.CashbackOfferV2WhereInput={cashbackerId:found.id,isActive:true,rate:{gt:0},unit:{not:RateUnit.None}};
-  const base:Prisma.SellerV2WhereInput={isActive:true,redirectSellerId:null,useV2:true};
+  const base:Prisma.SellerV2WhereInput={isActive:true,redirectSellerId:null,AND:[{slug:{not:null}},{slug:{not:''}}]};
   const matched:Prisma.SellerV2WhereInput={...base,offers:{some:positive}};
   const [merchantCount,webCount,giftCount,autoCount,sellers]=await Promise.all([
     prisma.sellerV2.count({where:matched}),
     prisma.sellerV2.count({where:{...base,offers:{some:{...positive,type:CashbackOfferTypeV2.WEB}}}}),
     prisma.sellerV2.count({where:{...base,offers:{some:{...positive,type:CashbackOfferTypeV2.GIFT_CARD}}}}),
     prisma.sellerV2.count({where:{...base,offers:{some:{...positive,type:CashbackOfferTypeV2.AUTOMATIC}}}}),
-    prisma.sellerV2.findMany({where:matched,orderBy:[{top40:'desc'},{topSeller:'desc'},{name:'asc'},{id:'asc'}],take:36,select:{id:true,name:true,offers:{where:positive,select:{type:true,rate:true,unit:true,isRangeRate:true},orderBy:{type:'asc'}}}})
+    prisma.sellerV2.findMany({where:matched,orderBy:[{top40:'desc'},{topSeller:'desc'},{name:'asc'},{id:'asc'}],take:36,select:{id:true,name:true,slug:true,offers:{where:positive,select:{type:true,rate:true,unit:true,isRangeRate:true},orderBy:{type:'asc'}}}})
   ]);
-  const legacy=await prisma.seller.findMany({where:{id:{in:sellers.map(s=>s.id)}},select:{id:true,slug:true}});
-  const slugs=new Map(legacy.map(s=>[s.id,s.slug]));
-  const merchants=sellers.filter(s=>!!slugs.get(s.id)).slice(0,12).map(s=>({...s,slug:slugs.get(s.id)!}));
+
+  const merchants=sellers.filter(s=>!!s.slug?.trim()).slice(0,12).map(s=>({...s,slug:s.slug!}));
   const platform:Platform={logoUrl:found.logoUrl,signupBonus:found.signupBonus,paymentThreshold:found.paymentThreshold,paymentMethod:found.paymentMethod,sponsorshipUrl:safeUrl(found.sponsorshipUrl),reviewsUrl:safeUrl(found.reviewsUrl)};
   return {props:{slug,platform,merchantCount,counts:{WEB:webCount,GIFT_CARD:giftCount,AUTOMATIC:autoCount},merchants}};
 };

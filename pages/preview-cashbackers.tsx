@@ -132,7 +132,7 @@ export const getServerSideProps:GetServerSideProps<Props>=async({res})=>{
   res.setHeader('X-Robots-Tag','noindex, nofollow');
   const cashbackers=await prisma.cashbackerV2.findMany({where:{isActive:true},orderBy:[{rank:'asc'},{id:'asc'}],select:{id:true,name:true,logoUrl:true,score:true,signupBonus:true,paymentThreshold:true,paymentMethod:true,sponsorshipUrl:true}});
   const selected=cashbackers.filter(p=>Object.prototype.hasOwnProperty.call(featured,normalized(p.name)));
-  const grouped=await prisma.cashbackOfferV2.groupBy({by:['cashbackerId','type'],where:{cashbackerId:{in:selected.map(p=>p.id)},isActive:true,rate:{gt:0},unit:{not:RateUnit.None},seller:{isActive:true,redirectSellerId:null,useV2:true}},_count:{_all:true}});
+  const grouped=await prisma.cashbackOfferV2.groupBy({by:['cashbackerId','type'],where:{cashbackerId:{in:selected.map(p=>p.id)},isActive:true,rate:{gt:0},unit:{not:RateUnit.None},seller:{isActive:true,redirectSellerId:null,AND:[{slug:{not:null}},{slug:{not:''}}]}},_count:{_all:true}});
   const countsByPlatform=new Map<string,number>(grouped.map(row=>[row.cashbackerId+':'+row.type,row._count._all]));
   const platforms=selected.map(p=>{
     const profile=featured[normalized(p.name)];

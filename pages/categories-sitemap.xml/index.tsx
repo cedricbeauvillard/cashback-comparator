@@ -4,7 +4,7 @@ import {RateUnit} from '@prisma/client';
 import {prisma} from '../../lib/prisma';
 
 // Same eligibility rules as /categorie/[slug]: approved active category,
-// and at least three eligible merchants with a usable legacy page slug.
+// and at least three eligible merchants with a usable V2 page slug.
 export const getServerSideProps:GetServerSideProps=async(ctx)=>{
   const categories=await prisma.categoryV2.findMany({
     where:{isActive:true,code:{not:null}},
@@ -19,17 +19,15 @@ export const getServerSideProps:GetServerSideProps=async(ctx)=>{
   for(const category of categories){if(category.parentId!==null&&eligibleIds.has(category.parentId)&&approved.some(c=>c.id===category.parentId))eligibleIds.add(category.id);}
   const positive={isActive:true,rate:{gt:0},unit:{not:RateUnit.None},cashbacker:{isActive:true}};
   const sellers=await prisma.sellerV2.findMany({
-    where:{isActive:true,redirectSellerId:null,useV2:true,categories:{some:{categoryId:{in:Array.from(eligibleIds)}}},offers:{some:positive}},
-    select:{id:true,categories:{where:{categoryId:{in:Array.from(eligibleIds)}},select:{categoryId:true}}},
+    where:{isActive:true,redirectSellerId:null,categories:{some:{categoryId:{in:Array.from(eligibleIds)}}},offers:{some:positive}},
+    select:{id:true,slug:true,categories:{where:{categoryId:{in:Array.from(eligibleIds)}},select:{categoryId:true}}},
   });
-  const legacy=await prisma.seller.findMany({where:{id:{in:sellers.map(s=>s.id)}},select:{id:true,slug:true}});
-  const validIds=new Set(legacy.filter(s=>!!s.slug).map(s=>s.id));
   const counts=new Map<number,Set<number>>();
   function add(categoryId:number,sellerId:number){
     const set=counts.get(categoryId)||new Set<number>();set.add(sellerId);counts.set(categoryId,set);
   }
   for(const seller of sellers){
-    if(!validIds.has(seller.id))continue;
+    if(!seller.slug?.trim())continue;
     for(const {categoryId} of seller.categories){
       add(categoryId,seller.id);
       const parentId=activeById.get(categoryId)?.parentId;

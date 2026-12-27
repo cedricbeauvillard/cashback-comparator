@@ -14,8 +14,7 @@ export default async function handler(req:NextApiRequest,res:NextApiResponse){
         if(!seller) return res.status(404).end();
         const cashbackers=await prisma.cashbackerV2.findMany({select:{id:true,name:true,isActive:true},orderBy:{name:'asc'}});
         const categories=await prisma.categoryV2.findMany({select:{id:true,name:true,isActive:true,code:true,parent:{select:{name:true}}},orderBy:[{code:'asc'},{name:'asc'}]});
-        const legacy=await prisma.seller.findUnique({where:{id},select:{slug:true}});
-        return res.json({seller,cashbackers,categories,canActivate:!!legacy?.slug&&seller.isActive});
+        return res.json({seller,cashbackers,categories,canActivate:!!seller.slug&&seller.isActive&&seller.redirectSellerId===null});
       }
       if(!q||q.length>255) return res.json([]);
       const numeric=/^\d+$/.test(q);
@@ -26,14 +25,13 @@ export default async function handler(req:NextApiRequest,res:NextApiResponse){
     if(req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin') return res.status(403).end();
     if(!req.headers['content-type']?.startsWith('application/json')) return res.status(415).end();
     if(req.body?.action==='metadata'){
-      const {sellerId,description,useV2,categoryIds,primaryId}=req.body;
-      if(!Number.isInteger(sellerId)||sellerId<=0||typeof description!=='string'||description.length>20000||typeof useV2!=='boolean'||!Array.isArray(categoryIds)||categoryIds.length>100||categoryIds.some((id:unknown)=>typeof id!=='number'||!Number.isInteger(id)||id<=0)||new Set(categoryIds).size!==categoryIds.length||(primaryId!==null&&!categoryIds.includes(primaryId))) return res.status(400).json({error:'Métadonnées invalides'});
+      const {sellerId,description,categoryIds,primaryId}=req.body;
+      if(!Number.isInteger(sellerId)||sellerId<=0||typeof description!=='string'||description.length>20000||!Array.isArray(categoryIds)||categoryIds.length>100||categoryIds.some((id:unknown)=>typeof id!=='number'||!Number.isInteger(id)||id<=0)||new Set(categoryIds).size!==categoryIds.length||(primaryId!==null&&!categoryIds.includes(primaryId))) return res.status(400).json({error:'Métadonnées invalides'});
       const merchant=await prisma.sellerV2.findUnique({where:{id:sellerId}});
-      const legacy=await prisma.seller.findUnique({where:{id:sellerId},select:{slug:true}});
-      if(!merchant||(useV2&&(!legacy?.slug||!merchant.isActive))) return res.status(400).json({error:'Marchand non activable'});
+      if(!merchant) return res.status(400).json({error:'Marchand non activable'});
       if(await prisma.categoryV2.count({where:{id:{in:categoryIds}}})!==categoryIds.length) return res.status(400).json({error:'Catégorie inconnue'});
       await prisma.$transaction([
-        prisma.sellerV2.update({where:{id:sellerId},data:{description,useV2}}),
+        prisma.sellerV2.update({where:{id:sellerId},data:{description}}),
         prisma.categoriesOnSellersV2.deleteMany({where:{sellerId}}),
         prisma.categoriesOnSellersV2.createMany({data:categoryIds.map((categoryId:number)=>({sellerId,categoryId,isPrimary:categoryId===primaryId}))})
       ]);

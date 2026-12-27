@@ -24,10 +24,9 @@ export const getServerSideProps:GetServerSideProps<Props>=async({res})=>{
 res.setHeader('X-Robots-Tag','noindex, nofollow');
 const categories=await prisma.categoryV2.findMany({where:{isActive:true,parentId:null,code:{not:null}},orderBy:{code:'asc'},select:{name:true,slug:true}});
 const ids=[6728,817,4883,2292,4887,3959,1580,4803,1684,2878,2448,300];
-const sellers=await prisma.sellerV2.findMany({where:{id:{in:ids},isActive:true,redirectSellerId:null,useV2:true},select:{id:true,name:true,logoUrl:true,offers:{where:{type:'WEB',unit:RateUnit.Percent,rate:{gt:0},isActive:true,cashbacker:{isActive:true}},select:{rate:true}}}});
-const legacy=await prisma.seller.findMany({where:{id:{in:ids}},select:{id:true,slug:true}});
-const slugs=new Map(legacy.map(s=>[s.id,s.slug]));
-const merchants=sellers.filter(s=>!!slugs.get(s.id)).sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)).map(s=>({id:s.id,name:s.name,logoUrl:s.logoUrl,slug:slugs.get(s.id)!,rate:s.offers.length?Math.max(...s.offers.map(o=>o.rate)):null}));
+const sellers=await prisma.sellerV2.findMany({where:{id:{in:ids},isActive:true,redirectSellerId:null},select:{id:true,name:true,slug:true,logoUrl:true,offers:{where:{type:'WEB',unit:RateUnit.Percent,rate:{gt:0},isActive:true,cashbacker:{isActive:true}},select:{rate:true}}}});
+
+const merchants=sellers.filter(s=>!!s.slug?.trim()).sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)).map(s=>({id:s.id,name:s.name,logoUrl:s.logoUrl,slug:s.slug!,rate:s.offers.length?Math.max(...s.offers.map(o=>o.rate)):null}));
 const cashbackers=await prisma.cashbackerV2.findMany({where:{isActive:true},orderBy:{rank:'asc'},select:{id:true,name:true,logoUrl:true,signupBonus:true,sponsorshipUrl:true}});
 const platforms=cashbackers.filter(p=>{const name=p.name.toLowerCase().replace(/[^a-z0-9]/g,'');return !['flouzy','boursobank','boursorama','thecorner'].some(excluded=>name.includes(excluded));}).map(p=>{let sponsorshipUrl='';try{const url=new URL(p.sponsorshipUrl.trim());if(url.protocol==='https:'||url.protocol==='http:')sponsorshipUrl=url.href;}catch{}return {...p,sponsorshipUrl};});
 return {props:{categories,merchants,platforms}};

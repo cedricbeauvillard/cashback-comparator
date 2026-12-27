@@ -1,5 +1,5 @@
 import {Button, Card, createStyles, Group, SimpleGrid} from '@mantine/core';
-import {Seller} from '@prisma/client';
+import {PublicSeller,publicSellerWhere,sellerSelection,uniqueSlugs} from '../lib/publicSellersV2';
 import {GetServerSideProps} from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -12,7 +12,7 @@ import {footerData} from '../components/_static';
 import {prisma} from '../lib/prisma';
 
 export interface SellerListPageProps {
-  alphabeticalSellers: Seller[][];
+  alphabeticalSellers: PublicSeller[][];
 }
 
 const useStyles = createStyles((theme) => ({
@@ -131,51 +131,14 @@ export const getServerSideProps: GetServerSideProps<SellerListPageProps> = async
   }
 
   try {
-    const alphabeticalSellers: Seller[][] = [];
-
-    for (let i = 0; i < 26; ++i) {
-      const letter = String.fromCharCode('A'.charCodeAt(0) + i);
-
-      const sellers = await prisma.$queryRawUnsafe<Seller[]>(
-        `SELECT DISTINCT name, slug FROM Seller WHERE slug IS NOT NULL AND name LIKE '${letter}%'`
-      );
-
-      alphabeticalSellers.push(sellers.sort((a, b) => a.name.localeCompare(b.name, 'fr', {sensitivity: 'base'})));
+    const rows=uniqueSlugs(await prisma.sellerV2.findMany({where:publicSellerWhere,select:sellerSelection,orderBy:{id:'asc'}}));
+    const alphabeticalSellers:PublicSeller[][]=Array.from({length:27},()=>[]);
+    for(const row of rows){
+      const first=row.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().charAt(0).toUpperCase();
+      const bucket=/^[A-Z]$/.test(first)?first.charCodeAt(0)-65:26;
+      alphabeticalSellers[bucket].push(row);
     }
-
-    const otherSellers = await prisma.$queryRawUnsafe<Seller[]>(
-      `SELECT DISTINCT name, slug
-      FROM Seller
-      WHERE slug IS NOT NULL
-        AND name NOT LIKE 'a%'
-        AND name NOT LIKE 'b%'
-        AND name NOT LIKE 'c%'
-        AND name NOT LIKE 'd%'
-        AND name NOT LIKE 'e%'
-        AND name NOT LIKE 'f%'
-        AND name NOT LIKE 'g%'
-        AND name NOT LIKE 'h%'
-        AND name NOT LIKE 'i%'
-        AND name NOT LIKE 'j%'
-        AND name NOT LIKE 'k%'
-        AND name NOT LIKE 'l%'
-        AND name NOT LIKE 'm%'
-        AND name NOT LIKE 'n%'
-        AND name NOT LIKE 'o%'
-        AND name NOT LIKE 'p%'
-        AND name NOT LIKE 'q%'
-        AND name NOT LIKE 'r%'
-        AND name NOT LIKE 's%'
-        AND name NOT LIKE 't%'
-        AND name NOT LIKE 'u%'
-        AND name NOT LIKE 'v%'
-        AND name NOT LIKE 'w%'
-        AND name NOT LIKE 'x%'
-        AND name NOT LIKE 'y%'
-        AND name NOT LIKE 'z%'`
-    );
-
-    alphabeticalSellers.push(otherSellers.sort((a, b) => a.name.localeCompare(b.name, 'fr', {sensitivity: 'base'})));
+    for(const group of alphabeticalSellers)group.sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
 
     return {
       props: {

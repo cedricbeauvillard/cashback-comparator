@@ -110,14 +110,13 @@ export const getServerSideProps:GetServerSideProps<Props>=async({params,res})=>{
   const category=await prisma.categoryV2.findFirst({where:{slug,isActive:true,code:{not:null}},select:{id:true,name:true,slug:true,description:true,seoTitle:true,seoDescription:true,parent:{select:{name:true,slug:true,isActive:true,children:{where:{isActive:true,code:{not:null},slug:{not:null}},select:{name:true,slug:true},orderBy:[{sortOrder:'asc'},{name:'asc'}]}}},children:{where:{isActive:true,code:{not:null}},select:{id:true,name:true,slug:true},orderBy:[{sortOrder:'asc'},{name:'asc'}]}}});
   if(!category)return {notFound:true};
   const positive={isActive:true,rate:{gt:0},unit:{not:RateUnit.None},cashbacker:{isActive:true}};
-  const sellers=await prisma.sellerV2.findMany({where:{isActive:true,redirectSellerId:null,useV2:true,categories:{some:{categoryId:{in:[category.id,...category.children.map(c=>c.id)]}}},offers:{some:positive}},select:{id:true,name:true,logoUrl:true,offers:{where:positive,select:{type:true,rate:true,unit:true,isRangeRate:true,cashbacker:{select:{name:true,rank:true}}}}},orderBy:[{top40:'desc'},{topSeller:'desc'},{name:'asc'}]});
-  const legacy=await prisma.seller.findMany({where:{id:{in:sellers.map(s=>s.id)}},select:{id:true,slug:true}});
-  const slugs=new Map(legacy.map(s=>[s.id,s.slug]));
-  const merchants=sellers.filter(s=>!!slugs.get(s.id)).map(s=>{
+  const sellers=await prisma.sellerV2.findMany({where:{isActive:true,redirectSellerId:null,categories:{some:{categoryId:{in:[category.id,...category.children.map(c=>c.id)]}}},offers:{some:positive}},select:{id:true,name:true,slug:true,logoUrl:true,offers:{where:positive,select:{type:true,rate:true,unit:true,isRangeRate:true,cashbacker:{select:{name:true,rank:true}}}}},orderBy:[{top40:'desc'},{topSeller:'desc'},{name:'asc'}]});
+
+  const merchants=sellers.filter(s=>!!s.slug?.trim()).map(s=>{
     const best=new Map<string,Offer>();
     const ordered=[...s.offers].sort((a,b)=>a.cashbacker.rank-b.cashbacker.rank||a.cashbacker.name.localeCompare(b.cashbacker.name,'fr'));
     for(const o of ordered){const key=o.type+'-'+o.unit;const previous=best.get(key);if(!previous||o.rate>previous.rate||(o.rate===previous.rate&&!o.isRangeRate&&previous.isRangeRate))best.set(key,{type:o.type,rate:o.rate,unit:o.unit,isRangeRate:o.isRangeRate,platform:o.cashbacker.name});}
-    return {id:s.id,name:s.name,logoUrl:s.logoUrl,slug:slugs.get(s.id)!,offers:Array.from(best.values()).sort((a,b)=>kinds.indexOf(a.type)-kinds.indexOf(b.type)||a.unit.localeCompare(b.unit))};
+    return {id:s.id,name:s.name,logoUrl:s.logoUrl,slug:s.slug!,offers:Array.from(best.values()).sort((a,b)=>kinds.indexOf(a.type)-kinds.indexOf(b.type)||a.unit.localeCompare(b.unit))};
   });
   return {props:{category:{name:category.name,slug:category.slug,description:category.description,seoTitle:category.seoTitle,seoDescription:category.seoDescription},parent:category.parent?.isActive?{name:category.parent.name,slug:category.parent.slug}:null,children:category.children.map(({name,slug})=>({name,slug})),siblings:category.parent?.isActive?category.parent.children.filter(c=>c.slug!==category.slug):[],merchants}};
 };
