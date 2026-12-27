@@ -3,7 +3,7 @@ import {logger} from '../../../lib/logger';
 
 export const findManySeller = async (name: string, onlyActives: boolean = true) => {
   const res = await fetch(
-    `/api/seller/findManySellersByName?name=${name}&onlyActives=${onlyActives}`
+    `/api/seller/findManySellersByName?name=${encodeURIComponent(name)}&onlyActives=${onlyActives}`
   );
   const data = await res.json();
 

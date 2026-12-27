@@ -1,5 +1,5 @@
 import {Button, Card, createStyles, Group, SimpleGrid} from '@mantine/core';
-import {Seller} from '@prisma/client';
+import {PublicSeller,listTopSellers} from '../lib/publicSellersV2';
 import {GetServerSideProps} from 'next';
 import Head from 'next/head';
 import {useState, VFC} from 'react';
@@ -11,7 +11,7 @@ import {prisma} from '../lib/prisma';
 import {fetchTopSellers} from '../lib/api/consumers/seller';
 
 export interface TopSellersPageProps {
-  initialTopSellers: Seller[];
+  initialTopSellers: PublicSeller[];
 }
 
 const useStyles = createStyles((theme) => ({
@@ -33,7 +33,7 @@ const useStyles = createStyles((theme) => ({
 }));
 
 const TopSellersPage: VFC<TopSellersPageProps> = ({initialTopSellers}) => {
-  const [topSellers, setTopSellers] = useState<Seller[]>(initialTopSellers);
+  const [topSellers, setTopSellers] = useState<PublicSeller[]>(initialTopSellers);
   const {classes} = useStyles();
 
   return (
@@ -85,7 +85,7 @@ const TopSellersPage: VFC<TopSellersPageProps> = ({initialTopSellers}) => {
                 {topSellers?.map((topSeller, i) => (
                   <ItemTopSeller
                     name={topSeller.name}
-                    pageUrl={`/seller/meilleur-cashback-${topSeller.slug}`}
+                    pageUrl={`/seller/meilleur-cashback-${encodeURIComponent(topSeller.slug||'')}`}
                     key={`topSellers-${i}`}
                   ></ItemTopSeller>
                 ))}
@@ -119,11 +119,7 @@ export const getServerSideProps: GetServerSideProps<TopSellersPageProps> = async
   }
 
   try {
-    const topSellers = await prisma.$queryRawUnsafe<Seller[]>(
-      // DO NOT pass in or accept user input here
-      // TODO: Check and remove ORDER BY RAND() before
-      `SELECT DISTINCT id,name, slug FROM Seller WHERE (topSeller = 1 OR top40=1 OR coupon=1) ORDER BY name ASC LIMIT 30;`
-    );
+    const topSellers = await listTopSellers(30);
 
     return {
       props: {

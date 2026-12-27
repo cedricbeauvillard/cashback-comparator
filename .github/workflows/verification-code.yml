@@ -14,6 +14,7 @@ on:
       - v2-offer-check-date
       - v2-related-merchants
       - v2-education-ranking
+      - migration-v2-catalogue-20261227
       - admin-v2-metadata
       - admin-v2-search-dropdown
       - admin-merchant-v2
@@ -62,6 +63,9 @@ jobs:
 
       - name: Vérifier TypeScript
         run: npx tsc --noEmit
+
+      - name: Tester la bascule V2 (base simulée)
+        run: node --test tests/v2-cutover.test.cjs
 
       - name: Vérifier ESLint sur la nouvelle fiche
         run: npx next lint --file components/business/TestSellerPage.tsx --no-cache

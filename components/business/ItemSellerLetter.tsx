@@ -1,5 +1,5 @@
 import {createStyles, Group, SimpleGrid} from '@mantine/core';
-import {Seller} from '@prisma/client';
+import type {PublicSeller} from '../../lib/publicSellersV2';
 import Link from 'next/link';
 import {FC} from 'react';
 
@@ -11,7 +11,7 @@ const useStyles = createStyles((theme) => ({}));
 
 export interface ItemSellerLetterProps {
   letter: string;
-  sellers?: Seller[];
+  sellers?: PublicSeller[];
 }
 
 export const ItemSellerLetter: FC<ItemSellerLetterProps> = ({letter, sellers}) => {
@@ -38,7 +38,7 @@ export const ItemSellerLetter: FC<ItemSellerLetterProps> = ({letter, sellers}) =
           return (
             <Link
               key={`seller-${index}`}
-              href={`./seller/meilleur-cashback-${seller.slug}`}
+              href={`./seller/meilleur-cashback-${encodeURIComponent(seller.slug)}`}
               passHref
             >
               <a target="_blank" className="m-0">

@@ -1,5 +1,5 @@
 import {MantineSize, Select} from '@mantine/core';
-import {Seller} from '@prisma/client';
+import type {PublicSeller} from '../../lib/publicSellersV2';
 import {useRouter} from 'next/router';
 import {FC, useEffect, useState} from 'react';
 import {findManySeller} from '../../lib/api/consumers/seller';
@@ -11,7 +11,7 @@ export interface SellerSearchBarProps {
 }
 
 export const SellerSearchBar: FC<SellerSearchBarProps> = ({size, radius}) => {
-  const [foundedSellers, setFoundedSellers] = useState<Seller[] | null>([]);
+  const [foundedSellers, setFoundedSellers] = useState<PublicSeller[] | null>([]);
   const router = useRouter();
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export const SellerSearchBar: FC<SellerSearchBarProps> = ({size, radius}) => {
         setFoundedSellers(await findManySeller(searchValue));
       }}
       onChange={(value) => {
-        router.replace(`/seller/meilleur-cashback-${value}`);
+        if(value)router.replace(`/seller/meilleur-cashback-${encodeURIComponent(value)}`);
       }}
       nothingFound={null}
       data={
