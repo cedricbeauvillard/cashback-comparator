@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {NextRouter, useRouter} from 'next/router';
 import {VFC,useState} from 'react';
 import {ExcelOffersV2} from '../../components/business/ExcelOffersV2';
+import {ExcelSellersV2} from '../../components/business/ExcelSellersV2';
 import {AdminDashboardV2} from '../../components/business/AdminDashboardV2';
 import {SellerUpdaterV2} from '../../components/business/SellerUpdaterV2';
 import LogoutSvg from '../../components/svg/LogoutSvg';
@@ -65,12 +66,14 @@ const BackOffice: VFC<BackOfficeProps> = (props: BackOfficeProps) => {
             <Tabs.List>
               <Tabs.Tab value="dashboard">Tableau de bord</Tabs.Tab>
               <Tabs.Tab value="v2">Gestion des marchands V2</Tabs.Tab>
-              <Tabs.Tab value="offersImport">Import Excel offres V2</Tabs.Tab>
+              <Tabs.Tab value="offersImport">Import des taux V2</Tabs.Tab>
+              <Tabs.Tab value="sellersImport">Créer des marchands V2</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="dashboard" pt="xs"><AdminDashboardV2 active={activeTab==='dashboard'} openSeller={openSeller}/></Tabs.Panel>
 
             <Tabs.Panel value="v2" pt="xs"><SellerUpdaterV2 key={sellerTarget?.serial||0} initialSellerId={sellerTarget?.id}/></Tabs.Panel>
             <Tabs.Panel value="offersImport" pt="xs"><ExcelOffersV2 active={activeTab==='offersImport'}/></Tabs.Panel>
+            <Tabs.Panel value="sellersImport" pt="xs"><ExcelSellersV2/></Tabs.Panel>
             <Tabs.Panel value="messages" pt="xs">
               Messages tab content
             </Tabs.Panel>

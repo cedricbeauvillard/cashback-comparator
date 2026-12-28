@@ -16,6 +16,7 @@ on:
       - v2-education-ranking
       - migration-v2-catalogue-20261227
       - v2-bonus-cartes-multi-enseignes
+      - admin-v2-bulk-imports
       - admin-v2-metadata
       - admin-v2-search-dropdown
       - admin-merchant-v2
@@ -66,7 +67,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Tester la bascule V2 (base simulée)
-        run: node --test tests/v2-cutover.test.cjs tests/multi-brand-card-bonus.test.cjs
+        run: node --test tests/v2-cutover.test.cjs tests/multi-brand-card-bonus.test.cjs tests/admin-import-v2.test.cjs
 
       - name: Vérifier ESLint sur la nouvelle fiche
         run: npx next lint --file components/business/TestSellerPage.tsx --no-cache
