@@ -4,6 +4,7 @@ import {VFC, useState} from 'react';
 import {SearchHeader} from '../generic/SearchHeader';
 import {FooterLinks} from '../generic/FooterLinks';
 import {footerData} from '../_static';
+import {withMultiBrandCardBonus, cardBonusLabel, cardBonusCondition, CardBonusDisplay} from '../../lib/multiBrandCardBonus';
 
 export type PilotOffer = {
   id: number;
@@ -18,6 +19,8 @@ export type PilotOffer = {
     score: number; signupBonus: number; sponsorshipUrl: string; reviewsUrl: string;
   };
 };
+
+type DisplayOffer = PilotOffer & CardBonusDisplay;
 
 export type MerchantCategoryLink = {name: string; slug: string; parent: {name: string; slug: string} | null};
 
@@ -50,7 +53,8 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
   const mainCategory = merchantCategories[0];
   const otherCategories = merchantCategories.slice(1).filter(c => c.slug !== mainCategory?.parent?.slug);
   const {classes} = useStyles();
-  const active = offers.filter((o) => o.rate > 0 && o.unit !== 'NONE');
+  const active = offers.filter((o) => o.rate > 0 && o.unit !== 'NONE')
+    .map(o => withMultiBrandCardBonus(o, o.cashbacker.name, {name, slug}));
   const smyths = slug.toLowerCase() === 'smyths-toys';
   const noOffer = active.length === 0;
   const groups: Array<{type: PilotOffer['type']; title: string; explanation: string}> = [
@@ -63,19 +67,19 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
   const web = byType('WEB');
   const gifts = byType('GIFT_CARD');
   const automatic = byType('AUTOMATIC');
-  const describeBest = (items: PilotOffer[]) => {
+  const describeBest = (items: DisplayOffer[]) => {
     if (!items.length) return 'Aucune offre positive de ce type n’est actuellement référencée dans notre comparateur.';
     return (['PERCENT', 'EURO'] as const).map(unit => {
       const matching = items.filter(o => o.unit === unit);
       if (!matching.length) return '';
       const best = matching[0].rate;
-      return matching.filter(o => o.rate === best).map(o => formatRate(o) + ' chez ' + o.cashbacker.name).join(' ; ');
+      return matching.filter(o => o.rate === best).map(o => formatRate(o) + ' chez ' + o.cashbacker.name + (o.cardBonus ? ' (' + cardBonusLabel(o.cardBonus) + ')' : '')).join(' ; ');
     }).filter(Boolean).join(' ; ') + '. Les conditions peuvent varier selon les achats et les clients.';
   };
   const bonusPlatforms = Array.from(new Map(active.filter(o => o.cashbacker.signupBonus > 0).map(o => [o.cashbacker.id, o.cashbacker] as const)).values()).sort((a,b) => b.signupBonus - a.signupBonus || a.rank - b.rank);
   const platformCount = new Set(active.map(o => o.cashbacker.id)).size;
   const titleOffer = web[0] || gifts[0] || automatic[0];
-  const seoTitle = titleOffer ? `${name} : ${formatRate(titleOffer)} de cashback` : `${name} : cashback et alternatives`;
+  const seoTitle = titleOffer ? `${name} : ${formatRate(titleOffer)} de cashback${titleOffer.cardBonus ? ' via ' + titleOffer.cardBonus : ''}` : `${name} : cashback et alternatives`;
   const channels = [web.length > 0 ? 'sur vos achats en ligne' : '', gifts.length > 0 ? 'via des bons d’achat' : '', automatic.length > 0 ? 'via le cashback automatique' : ''].filter(Boolean);
   const channelText = channels.length > 1 ? channels.slice(0,-1).join(', ') + ' ou ' + channels[channels.length-1] : channels[0];
   const seoDescription = noOffer ? `Aucun cashback ${name} référencé actuellement. Découvrez les alternatives pour économiser sur vos achats.` :
@@ -93,7 +97,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
       </div>
     </div>
   );
-  const renderOffer = (o: PilotOffer) => (
+  const renderOffer = (o: DisplayOffer) => (
     <div key={o.id} style={{border: '1px solid #e2e8f0', borderRadius: 14, padding: 18, marginTop: 12, background: '#fff'}}>
       <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16}}>
         <div style={{display:"flex",alignItems:"center",gap:16,maxWidth:"100%"}}>
@@ -106,7 +110,9 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
           </div>
         </div>
         </div>
-        <strong style={{fontSize: 27, color: '#0f766e'}}>{formatRate(o)}</strong>
+        <div><strong style={{fontSize: 27, color: '#0f766e'}}>{formatRate(o)}</strong>
+          {o.cardBonus && <div style={{fontSize: 13, color:'#475569'}}>{cardBonusLabel(o.cardBonus)} (taux direct : {o.baseRate.toLocaleString('fr-FR')} %)</div>}
+        </div>
         <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
           <a href={o.cashbacker.sponsorshipUrl} target="_blank" rel="noopener noreferrer sponsored"
             style={{background: '#2563eb', color: '#fff', padding: '11px 15px', borderRadius: 9, textAlign: 'center', textDecoration: 'none', fontWeight: 700}}>Profiter du cashback</a>
@@ -114,6 +120,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
           <a href={o.cashbacker.reviewsUrl} target="_blank" rel="noopener noreferrer" style={{textAlign: 'center'}}>Lire notre avis détaillé</a>
         </div>
       </div>
+      {o.cardBonus && <p style={{fontSize: 13, color: '#475569', marginBottom: 0}}>{cardBonusCondition(o.cardBonus)} {o.cardBonus === 'eBuyCard' && <a href="https://sitescashback.com/ebuycard-double-cashback-fonctionnement/" target="_blank" rel="noopener noreferrer">Comment utiliser l’eBuyCard ?</a>}</p>}
       {o.description && <p style={{fontSize: 13, color: '#475569', marginBottom: 0, whiteSpace: 'pre-line'}}>Conditions indiquées : {o.description}</p>}
       {o.lastCheckedAt && <p style={{fontSize:12,color:'#64748b',marginTop:8,marginBottom:0}}>Taux vérifié le {new Date(o.lastCheckedAt).toLocaleDateString('fr-FR', {timeZone:'Europe/Paris',day:'numeric',month:'long',year:'numeric'})}</p>}
     </div>
@@ -158,6 +165,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
             <div style={{background: '#f0fdf4', borderRadius: 14, padding: 20}}>
               <strong>Meilleur cashback sur bon d’achat</strong>
               <div style={{fontSize: 30, fontWeight: 800, marginTop: 10}}>{gifts[0] ? formatRate(gifts[0]) : 'Aucune offre'}</div>
+              {gifts[0]?.cardBonus && <div style={{fontSize:13,color:'#475569'}}>{cardBonusLabel(gifts[0].cardBonus)} (avec achat préalable de la carte)</div>}
               {gifts[0] ? <div style={{marginTop: 12}}>
                 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",maxWidth:360,gap:12}}><strong>Sur {gifts[0].cashbacker.name}</strong><Logo url={gifts[0].cashbacker.logoUrl} name={gifts[0].cashbacker.name} size={64}/></div>
                 {renderTopOfferBadges(gifts[0])}
@@ -199,7 +207,7 @@ const PilotJoueclubPage: VFC<Props> = ({name, slug, merchantDescription, merchan
             {merchantDescription?.trim() ? <p style={{whiteSpace:'pre-line'}}>{merchantDescription}</p> : slug.toLowerCase() === 'king-jouet' ? <p>King Jouet est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de société, jeux de construction, figurines, poupées et jeux éducatifs. Retrouvez les offres référencées pour vos achats et comparez également le <a href="/seller/meilleur-cashback-jou%C3%A9club">cashback JouéClub</a> avant de commander.</p> : smyths ? <p>Smyths Toys est une enseigne spécialisée dans les jeux et jouets pour enfants : jeux de construction, figurines, jeux de société, jeux vidéo et articles de puériculture. Pour économiser sur vos achats, comparez également les offres des autres enseignes de jouets.</p> : slug.normalize('NFC').toLowerCase() === 'jouéclub' ? <p>JouéClub est une enseigne française spécialisée dans les jeux et jouets : jeux de société, jeux de construction, poupées, figurines et jeux éducatifs. Les achats peuvent être effectués en ligne ou en magasin selon les modalités proposées.</p> : <p>Retrouvez et comparez les offres de cashback disponibles chez {name}, selon les plateformes et les conditions indiquées pour chaque offre.</p>}
             <h2>Questions fréquentes sur le cashback {name}</h2>
             <details><summary>Quel est le meilleur cashback {name} en ligne ?</summary><p>{describeBest(web)}</p></details>
-            <details><summary>Existe-t-il des bons d’achat {name} avec du cashback ?</summary><p>{describeBest(gifts)} {gifts.length > 0 && 'Vérifiez les conditions d’utilisation du bon avant achat.'}</p></details>
+            <details><summary>Existe-t-il des bons d’achat {name} avec du cashback ?</summary><p>{describeBest(gifts)} {gifts.some(o => o.cardBonus) && 'Le bonus carte suppose l’achat préalable de la carte multi-enseignes et son utilisation comme moyen de paiement du bon.'} {gifts.length > 0 && 'Vérifiez les conditions d’utilisation du bon avant achat.'}</p></details>
             <details><summary>Existe-t-il du cashback automatique chez {name} ?</summary><p>{describeBest(automatic)}</p></details>
             {web.length > 0 && gifts.length > 0 && <details><summary>Peut-on cumuler cashback web et bon d’achat {name} ?</summary><p>Le cumul dépend des conditions de chaque offre et ne doit pas être considéré comme acquis.</p></details>}
             {!noOffer && <details><summary>Le taux est-il identique pour tous les clients ?</summary><p>Non. Certaines offres distinguent les nouveaux clients des clients existants. Consultez les conditions de chaque plateforme.</p></details>}

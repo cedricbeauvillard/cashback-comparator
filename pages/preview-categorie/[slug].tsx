@@ -7,9 +7,10 @@ import {prisma} from '../../lib/prisma';
 import {SearchHeader} from '../../components/generic/SearchHeader';
 import {FooterLinks} from '../../components/generic/FooterLinks';
 import {footerData} from '../../components/_static';
+import {withMultiBrandCardBonus, cardBonusLabel, CardBonusDisplay} from '../../lib/multiBrandCardBonus';
 
 type CategoryLink={name:string;slug:string|null};
-type Offer={type:string;rate:number;unit:string;isRangeRate:boolean;platform:string};
+type Offer={type:string;rate:number;unit:string;isRangeRate:boolean;platform:string} & CardBonusDisplay;
 type Merchant={id:number;name:string;slug:string;logoUrl:string|null;offers:Offer[]};
 type Props={category:CategoryLink & {description:string|null;seoTitle:string|null;seoDescription:string|null};parent:CategoryLink|null;children:CategoryLink[];siblings:CategoryLink[];merchants:Merchant[]};
 const categoryUrl=(slug:string)=>'/preview-categorie/'+encodeURIComponent(slug);
@@ -55,7 +56,7 @@ function MerchantList({merchants}:{merchants:Merchant[]}) {
           <div className="space-y-2 flex-1">
             {m.offers.filter(o=>kind==='ALL'||o.type===kind).map(o=><div key={o.type+'-'+o.unit} className="flex items-start justify-between gap-3 rounded-lg px-3 py-2" style={{background:'#f0fdf4'}}>
               <div><span className="text-sm">{labels[o.type]||o.type}</span><div className="text-xs" style={{color:'#475569'}}>{o.platform}</div></div>
-              <strong className="text-right" style={{color:'#166534',whiteSpace:'nowrap'}}>{o.isRangeRate?'Jusqu’à ':''}{o.rate.toLocaleString('fr-FR')} {o.unit===RateUnit.Percent?'%':'€'}</strong>
+              <div className="text-right"><strong style={{color:'#166534',whiteSpace:'nowrap'}}>{o.isRangeRate?'Jusqu’à ':''}{o.rate.toLocaleString('fr-FR')} {o.unit===RateUnit.Percent?'%':'€'}</strong>{o.cardBonus&&<div className="text-xs" style={{color:'#475569'}}>{cardBonusLabel(o.cardBonus)} (achat préalable)</div>}</div>
             </div>)}
           </div>
           <Link href={sellerUrl(m.slug)}><a className="block rounded-lg px-3 py-2 text-center font-semibold mt-4" style={{background:'#eff6ff',color:'#1d4ed8',textDecoration:'none'}}>Comparer les offres →</a></Link>
@@ -115,7 +116,7 @@ export const getServerSideProps:GetServerSideProps<Props>=async({params,res})=>{
   const merchants=sellers.filter(s=>!!s.slug?.trim()).map(s=>{
     const best=new Map<string,Offer>();
     const ordered=[...s.offers].sort((a,b)=>a.cashbacker.rank-b.cashbacker.rank||a.cashbacker.name.localeCompare(b.cashbacker.name,'fr'));
-    for(const o of ordered){const key=o.type+'-'+o.unit;const previous=best.get(key);if(!previous||o.rate>previous.rate||(o.rate===previous.rate&&!o.isRangeRate&&previous.isRangeRate))best.set(key,{type:o.type,rate:o.rate,unit:o.unit,isRangeRate:o.isRangeRate,platform:o.cashbacker.name});}
+    for(const raw of ordered){const o=withMultiBrandCardBonus(raw,raw.cashbacker.name,s);const key=o.type+'-'+o.unit;const previous=best.get(key);if(!previous||o.rate>previous.rate||(o.rate===previous.rate&&!o.isRangeRate&&previous.isRangeRate))best.set(key,{type:o.type,rate:o.rate,baseRate:o.baseRate,cardBonus:o.cardBonus,unit:o.unit,isRangeRate:o.isRangeRate,platform:o.cashbacker.name});}
     return {id:s.id,name:s.name,logoUrl:s.logoUrl,slug:s.slug!,offers:Array.from(best.values()).sort((a,b)=>kinds.indexOf(a.type)-kinds.indexOf(b.type)||a.unit.localeCompare(b.unit))};
   });
   return {props:{category:{name:category.name,slug:category.slug,description:category.description,seoTitle:category.seoTitle,seoDescription:category.seoDescription},parent:category.parent?.isActive?{name:category.parent.name,slug:category.parent.slug}:null,children:category.children.map(({name,slug})=>({name,slug})),siblings:category.parent?.isActive?category.parent.children.filter(c=>c.slug!==category.slug):[],merchants}};
