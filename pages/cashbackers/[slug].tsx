@@ -6,9 +6,10 @@ import {prisma} from '../../lib/prisma';
 import {SearchHeader} from '../../components/generic/SearchHeader';
 import {FooterLinks} from '../../components/generic/FooterLinks';
 import {footerData} from '../../components/_static';
+import {withMultiBrandCardBonus, cardBonusLabel, CardBonusDisplay} from '../../lib/multiBrandCardBonus';
 
 type Platform = {logoUrl:string; signupBonus:number; paymentThreshold:number; paymentMethod:string; sponsorshipUrl:string; reviewsUrl:string};
-type Offer = {type:CashbackOfferTypeV2; rate:number; unit:RateUnit; isRangeRate:boolean};
+type Offer = {type:CashbackOfferTypeV2; rate:number; unit:RateUnit; isRangeRate:boolean} & CardBonusDisplay;
 type Merchant = {id:number; name:string; slug:string; offers:Offer[]};
 type Props = {slug:ProfileSlug; platform:Platform; merchantCount:number; counts:Record<CashbackOfferTypeV2,number>; merchants:Merchant[]};
 const types:CashbackOfferTypeV2[] = [CashbackOfferTypeV2.WEB,CashbackOfferTypeV2.GIFT_CARD,CashbackOfferTypeV2.AUTOMATIC];
@@ -236,11 +237,11 @@ export default function CashbackerProfile({slug,platform,merchantCount,counts,me
           <div className="grid gap-3 sm:grid-cols-3 mb-5">
             {types.map(type=><div key={type} className="bg-white rounded-lg border p-4"><h3 style={{marginTop:0,fontSize:18}}>{labels[type]}</h3><strong style={{fontSize:24}}>{counts[type].toLocaleString('fr-FR')}</strong><p style={{marginBottom:0,color:'#475569'}}>marchands recensés</p></div>)}
           </div>
-          <p>Les taux ci-dessous sont ceux enregistrés dans notre comparateur et peuvent évoluer. Vérifiez toujours les conditions et le taux auprès de {name} avant d’acheter. Un marchand peut apparaître dans plusieurs types d’offres.</p>
+          <p>Les taux ci-dessous sont ceux référencés dans notre comparateur et peuvent évoluer. Les taux bon d’achat identifiés par la mention carte incluent le bonus obtenu en achetant préalablement cette carte multi-enseignes et en réglant le bon avec elle. Vérifiez toujours les conditions et le taux auprès de {name} avant d’acheter. Un marchand peut apparaître dans plusieurs types d’offres.</p>
           {merchants.length>0?<><h3>Une sélection de marchands proposant du cashback {name}</h3><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {merchants.map(m=><article key={m.id} className="bg-white rounded-xl border p-4">
               <h3 style={{marginTop:0}}><Link href={sellerUrl(m.slug)}><a style={{color:'#172554'}}>{m.name}</a></Link></h3>
-              {m.offers.map(o=><div key={o.type} className="flex items-start justify-between gap-2 my-2"><span>{labels[o.type]}</span><strong style={{color:'#15803d',textAlign:'right'}}>{o.isRangeRate?'Jusqu’à ':''}{o.rate.toLocaleString('fr-FR')} {o.unit===RateUnit.Percent?'%':'€'}</strong></div>)}
+              {m.offers.map(o=><div key={o.type} className="flex items-start justify-between gap-2 my-2"><span>{labels[o.type]}</span><div style={{textAlign:'right'}}><strong style={{color:'#15803d'}}>{o.isRangeRate?'Jusqu’à ':''}{o.rate.toLocaleString('fr-FR')} {o.unit===RateUnit.Percent?'%':'€'}</strong>{o.cardBonus&&<div className="text-xs" style={{color:'#475569'}}>{cardBonusLabel(o.cardBonus)} (achat préalable)</div>}</div></div>)}
               <Link href={sellerUrl(m.slug)}><a style={{color:'#1d4ed8',fontWeight:600}}>Comparer les taux →</a></Link>
             </article>)}
           </div></>:<p>Nous n’affichons pas encore d’offre positive pour cette plateforme dans notre comparateur V2. Cela ne signifie pas que la plateforme ne propose pas de cashback.</p>}
@@ -293,7 +294,7 @@ export const getServerSideProps:GetServerSideProps<Props>=async({params})=>{
     prisma.sellerV2.findMany({where:matched,orderBy:[{top40:'desc'},{topSeller:'desc'},{name:'asc'},{id:'asc'}],take:36,select:{id:true,name:true,slug:true,offers:{where:positive,select:{type:true,rate:true,unit:true,isRangeRate:true},orderBy:{type:'asc'}}}})
   ]);
 
-  const merchants=sellers.filter(s=>!!s.slug?.trim()).slice(0,12).map(s=>({...s,slug:s.slug!}));
+  const merchants=sellers.filter(s=>!!s.slug?.trim()).slice(0,12).map(s=>({...s,slug:s.slug!,offers:s.offers.map(o=>withMultiBrandCardBonus(o,found.name,s))}));
   const platform:Platform={logoUrl:found.logoUrl,signupBonus:found.signupBonus,paymentThreshold:found.paymentThreshold,paymentMethod:found.paymentMethod,sponsorshipUrl:safeUrl(found.sponsorshipUrl),reviewsUrl:safeUrl(found.reviewsUrl)};
   return {props:{slug,platform,merchantCount,counts:{WEB:webCount,GIFT_CARD:giftCount,AUTOMATIC:autoCount},merchants}};
 };
